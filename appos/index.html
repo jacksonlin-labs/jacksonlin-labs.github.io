@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppOS · 在手机 App 里运行完整的官方 Android</title>
+<meta name="description" content="AppOS 是开源的「手机里的第二个 Android」：不 root、不改镜像，用用户态内核在普通 App 内启动 Google 官方 Android 系统镜像。一起把 Android 5–17 全部验证点亮。">
+<meta property="og:title" content="AppOS — A full, official Android inside an app on your phone">
+<meta property="og:description" content="No root. Unmodified Google system images. A user-space kernel boots Android inside an ordinary app. Help verify every Android version.">
+<meta property="og:image" content="https://jacksonlin-labs.github.io/appos/assets/og.png">
+<meta property="og:url" content="https://jacksonlin-labs.github.io/appos/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B57C9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%232B57C9'/%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M46,29H62A8,8 0 0 1 70,37V71A8,8 0 0 1 62,79H46A8,8 0 0 1 38,71V37A8,8 0 0 1 46,29ZM46,33H62A4,4 0 0 1 66,37V71A4,4 0 0 1 62,75H46A4,4 0 0 1 42,71V37A4,4 0 0 1 46,33Z'/%3E%3Cpath fill='%231D3F99' d='M46,33H62A4,4 0 0 1 66,37V71A4,4 0 0 1 62,75H46A4,4 0 0 1 42,71V37A4,4 0 0 1 46,33Z'/%3E%3Cpath fill='%23fff' d='M50.5,42.5H57.5A3.5,3.5 0 0 1 61,46V62A3.5,3.5 0 0 1 57.5,65.5H50.5A3.5,3.5 0 0 1 47,62V46A3.5,3.5 0 0 1 50.5,42.5Z'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F5F6FA;--surface:#fff;--surface-muted:#F0F2F6;--border:#E3E6EE;--border-strong:#C4C9D6;
+  --text:#1A1C22;--muted:#4A5060;--faint:#7A8194;
+  --accent:#2B57C9;--accent-strong:#1D3F99;--accent-c:#E6ECFF;--accent-soft:#F1F4FF;
+  --ok:#1C6B3C;--ok-c:#DDF2E4;--wip:#7A4A00;--wip-c:#FFE9C7;--un:#4A5060;--un-c:#E6E8EE;
+  --danger:#B3261E;--danger-c:#FCE8E6;--code:#1A1C22;--code-text:#C9D1E0;
+  --violet:#7B5CF0;--cyan:#16A3C7;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --r-lg:24px;--r-md:16px;--r-sm:10px;
+  --shadow-sm:0 1px 2px rgba(26,28,34,.06),0 2px 8px rgba(26,28,34,.04);
+  --shadow:0 10px 30px -12px rgba(29,63,153,.25),0 4px 12px rgba(26,28,34,.06);
+  --shadow-lg:0 40px 80px -30px rgba(29,63,153,.45),0 12px 30px rgba(26,28,34,.08);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);color:var(--text);background:var(--bg);line-height:1.6;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+code,.mono{font-family:var(--mono);font-size:.92em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+section{position:relative;padding:112px 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-c);padding:6px 12px;border-radius:999px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(43,87,201,.18);animation:pulse 2s infinite}
+h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,44px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:720px}
+.sec-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;margin-bottom:56px}
+.grad{background:linear-gradient(100deg,var(--accent) 0%,var(--violet) 55%,var(--cyan) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s;font-family:inherit;white-space:nowrap}
+.btn:hover{text-decoration:none;transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px -10px rgba(43,87,201,.8)}
+.btn-primary:hover{background:var(--accent-strong)}
+.btn-ghost{background:#fff;color:var(--text);border-color:var(--border-strong)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-green{background:var(--ok);color:#fff;box-shadow:0 10px 24px -10px rgba(28,107,60,.7)}
+.btn svg{width:18px;height:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-c);color:var(--ok)}.chip.wip{background:var(--wip-c);color:var(--wip)}.chip.un{background:var(--un-c);color:var(--un)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(43,87,201,.45)}70%{box-shadow:0 0 0 8px rgba(43,87,201,0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* nav */
+nav.top{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+nav.top.scrolled{background:rgba(245,246,250,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 1px 0 var(--border)}
+nav .bar{display:flex;align-items:center;height:68px;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--text)}
+.logo:hover{text-decoration:none}
+.logo svg{width:32px;height:32px;border-radius:9px;box-shadow:0 4px 12px -4px rgba(43,87,201,.6)}
+nav .links{display:flex;gap:24px;margin-left:12px}
+nav .links a{color:var(--muted);font-size:15px;font-weight:600}
+nav .links a:hover{color:var(--accent);text-decoration:none}
+nav .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.lang{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text)}
+.gh{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--text);color:#fff;font-weight:700;font-size:13px}
+.gh:hover{text-decoration:none;background:#000}
+.gh svg{width:16px;height:16px}
+.gh .stars{padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}
+@media (max-width:900px){nav .links{display:none}}
+@media (max-width:520px){section{padding:80px 0}.gh .lbl{display:none}.stats{gap:8px}.stat b{font-size:22px}}
+
+/* hero */
+.hero{min-height:100vh;padding:132px 0 72px;display:flex;align-items:center;overflow:hidden;background:radial-gradient(1200px 600px at 85% 10%,rgba(123,92,240,.10),transparent 60%),radial-gradient(900px 500px at 5% 90%,rgba(22,163,199,.10),transparent 60%),linear-gradient(180deg,#FBFCFF 0%,var(--bg) 100%)}
+#particles{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.hero h1{font-size:clamp(36px,4.8vw,62px);font-weight:900;margin:22px 0 20px;letter-spacing:-.025em}
+.hero .lead{margin-bottom:32px}
+html[lang=en] .hero h1{font-size:clamp(34px,4.1vw,54px)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:44px;max-width:620px}
+.stat{background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:var(--r-md);padding:14px 14px 12px}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.1;color:var(--accent-strong);font-variant-numeric:tabular-nums}
+.stat>span{display:block;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.35}
+.phones{position:relative;height:620px;perspective:1400px}
+.phone-img{position:absolute;width:290px;border-radius:40px;padding:10px;background:linear-gradient(145deg,#2A2E3A,#0E1016);box-shadow:var(--shadow-lg);transition:transform .25s ease-out}
+.phone-img img{border-radius:31px;width:100%}
+.phone-img.p1{left:4%;top:60px;transform:rotate(-7deg);z-index:1;opacity:.95}
+.phone-img.p2{right:2%;top:0;z-index:2}
+.phone-img .notch{position:absolute;top:18px;left:50%;width:12px;height:12px;border-radius:50%;background:#0A0B0F;transform:translateX(-50%);z-index:3}
+.floaty{position:absolute;z-index:3;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center;animation:float 6s ease-in-out infinite}
+.floaty small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+.floaty .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.floaty.f1{left:-2%;top:22px}.floaty.f2{right:-4%;bottom:90px;animation-delay:-2s}.floaty.f3{left:10%;bottom:26px;animation-delay:-4s}
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.12em;display:flex;flex-direction:column;align-items:center;gap:6px}
+.scroll-hint i{width:22px;height:34px;border:2px solid var(--border-strong);border-radius:12px;position:relative}
+.scroll-hint i:after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;border-radius:2px;background:var(--accent);transform:translateX(-50%);animation:wheel 1.8s infinite}
+@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
+@media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.phones{height:560px;max-width:520px;margin:0 auto;width:100%}.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.phone-img{width:230px}.phones{height:470px}.floaty.f2{right:0}.floaty{font-size:12px}}
+
+/* problem */
+.compare{overflow:auto;border-radius:var(--r-lg)}
+.compare table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.compare th,.compare td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--border);font-size:15px}
+.compare thead th{background:var(--surface-muted);font-size:14px;color:var(--muted)}
+.compare tr:last-child td{border-bottom:0}
+.compare td:first-child{font-weight:700;color:var(--muted);width:22%}
+.compare .us{background:linear-gradient(180deg,rgba(43,87,201,.07),rgba(43,87,201,.03));font-weight:700;color:var(--accent-strong)}
+.compare thead .us{background:var(--accent);color:#fff;font-size:15px}
+.y{color:var(--ok);font-weight:800}.n{color:var(--danger);font-weight:800}.m{color:var(--wip);font-weight:800}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
+.pillar{padding:26px}
+.pillar .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px}
+.pillar p{color:var(--muted);margin:8px 0 0;font-size:15px}
+@media (max-width:860px){.pillars{grid-template-columns:1fr}}
+
+/* demo */
+#demo{background:linear-gradient(180deg,var(--bg),#EEF1FA 50%,var(--bg))}
+.demo{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:start}
+@media (max-width:960px){.demo{grid-template-columns:minmax(0,1fr);justify-items:center}.narr{width:100%}}
+.device{position:sticky;top:96px;width:340px;height:700px;border-radius:52px;padding:12px;background:linear-gradient(145deg,#353a48,#0d0f14);box-shadow:var(--shadow-lg),inset 0 0 0 2px rgba(255,255,255,.08)}
+@media (max-width:960px){.device{position:relative;top:0}}
+@media (max-width:380px){.device{transform:scale(.88);transform-origin:top center;margin-bottom:-80px}}
+.device:before{content:"";position:absolute;right:-3px;top:150px;width:3px;height:70px;border-radius:0 3px 3px 0;background:#2a2e3a}
+.screen{position:relative;width:100%;height:100%;border-radius:41px;overflow:hidden;background:var(--bg);font-size:13px;line-height:1.45;user-select:none;-webkit-user-select:none}
+.sb{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;font-size:12px;font-weight:700;position:relative;z-index:6}
+.sb .cam{position:absolute;left:50%;top:8px;width:13px;height:13px;border-radius:50%;background:#0A0B0F;transform:translateX(-50%)}
+.sb.dark{color:#fff}
+.view{position:absolute;inset:30px 0 0 0;overflow:hidden;display:flex;flex-direction:column;transition:opacity .35s,transform .35s}
+.view.hidden{opacity:0;pointer-events:none;transform:scale(.98)}
+.ah{padding:10px 18px 4px;display:flex;align-items:flex-start;justify-content:space-between}
+.ah h4{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.ah small{color:var(--muted);font-size:12px}
+.ah .icons{display:flex;gap:12px;color:var(--text);padding-top:6px}
+.ah .icons svg{width:20px;height:20px}
+.scroll{flex:1;overflow:auto;padding:0 14px 30px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.lbl{font-weight:800;font-size:14px;margin:14px 4px 8px}
+.sys{background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.sys-top{display:flex;gap:12px;align-items:center}
+.tile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.tile.ok{background:var(--ok-c);color:var(--ok)}.tile.un{background:var(--un-c);color:var(--un)}.tile.wip{background:var(--wip-c);color:var(--wip)}
+.sys-name{font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sys-name .chip{font-size:10.5px;padding:1px 7px}
+.sys-sub{font-size:11.5px;color:var(--muted)}
+.sys-sub.run{color:var(--accent);font-weight:700}
+.bigbtn{margin-top:12px;height:40px;width:100%;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.bigbtn:disabled{background:var(--border-strong);cursor:default}
+.prog{height:6px;border-radius:6px;background:var(--accent-c);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .25s linear}
+.prog-txt{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.empty{border:1.5px dashed var(--border-strong);border-radius:18px;padding:18px;text-align:center;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:5px;flex-wrap:wrap;margin:0 2px 8px}
+.legend .chip{font-size:10px;padding:2px 7px}
+.list{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row .tile{width:38px;height:38px;font-size:15px;border-radius:10px}
+.row .meta{flex:1;min-width:0}
+.row .meta b{font-size:14px;display:flex;flex-wrap:wrap;gap:1px 5px;align-items:center}
+.nw{white-space:nowrap}
+.row .meta b .chip{font-size:10px;padding:1px 6px}
+.row .meta small{font-size:11px;color:var(--muted)}
+.mini{height:30px;padding:0 14px;border-radius:999px;border:1.5px solid var(--border-strong);background:#fff;color:var(--accent);font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}
+.mini:disabled{color:var(--faint);border-color:var(--border);cursor:default}
+.mini.done{border:0;color:var(--muted);background:none}
+.hint{position:relative;z-index:2}
+.hint:after{content:"";position:absolute;inset:-5px;border-radius:999px;border:2.5px solid var(--accent);animation:ring 1.6s infinite;pointer-events:none}
+.bigbtn.hint:after{border-radius:999px}
+@keyframes ring{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
+.scrim{position:absolute;inset:0;background:rgba(16,18,24,.5);z-index:10;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px 22px;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--border-strong);margin:0 auto 12px}
+.sheet h5{margin:0 0 6px;font-size:17px;font-weight:800;line-height:1.3}
+.sheet p{margin:0 0 10px;color:var(--muted);font-size:12px}
+.kv{background:var(--surface-muted);border-radius:12px;padding:10px 12px;font-size:12px;display:grid;grid-template-columns:70px 1fr;gap:5px 8px;margin-bottom:10px}
+.kv span{color:var(--muted)}
+.lic{border:1px solid var(--border);border-radius:10px;height:64px;overflow:hidden;padding:8px 10px;font-size:10.5px;color:var(--muted);margin-bottom:12px;position:relative}
+.lic:after{content:"";position:absolute;inset:auto 0 0 0;height:30px;background:linear-gradient(transparent,#fff)}
+.two{display:flex;gap:10px}
+.two button{flex:1;height:42px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;border:1.5px solid var(--border-strong);background:#fff;color:var(--accent)}
+.two button.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.two button.red{color:var(--danger)}
+.dialog{position:absolute;left:18px;right:18px;top:50%;z-index:11;background:#fff;border-radius:24px;padding:20px;transform:translateY(-40%) scale(.94);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+.dialog.on{transform:translateY(-50%);opacity:1;pointer-events:auto}
+.dialog h5{margin:0 0 8px;font-size:17px;font-weight:800}
+.dialog p{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.dialog .err{background:var(--surface-muted);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:10.5px;color:var(--text);margin-bottom:12px}
+.boot .head{display:flex;gap:12px;align-items:center;padding:22px 18px 14px}
+.boot .head .tile{width:56px;height:56px;font-size:22px;border-radius:16px}
+.boot .head h4{margin:0;font-size:19px;font-weight:800;line-height:1.25}
+.boot .head small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.stages{margin:0 14px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px}
+.stage{display:flex;gap:12px;align-items:flex-start;padding:7px 0;opacity:.55;transition:opacity .3s}
+.stage.act,.stage.done{opacity:1}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--border-strong);flex:none;display:grid;place-items:center;margin-top:1px;transition:all .3s}
+.stage.act .dot{border-color:var(--accent);box-shadow:inset 0 0 0 4px #fff;background:var(--accent)}
+.stage.done .dot{border-color:var(--accent);background:var(--accent)}
+.stage.done .dot:after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.stage.fail .dot{border-color:var(--danger);background:var(--danger)}
+.stage b{display:block;font-size:13.5px}
+.stage small{color:var(--muted);font-size:11px}
+.console{margin:12px 14px 0;background:var(--code);color:var(--code-text);border-radius:14px;padding:10px 12px;font-family:var(--mono);font-size:9.5px;line-height:1.55;height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.console div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fadein .3s}
+.console .w{color:#F2C46D}.console .e{color:#FF8A80}.console .g{color:#8FE3A8}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.guest{background:linear-gradient(170deg,#3E5BA8 0%,#5E7BCB 22%,#2A3566 46%,#10142A 70%,#0B0D1A 100%)}
+.guest .search{margin:18px 66px 18px 14px;height:44px;border-radius:12px;background:linear-gradient(#fafafa,#e8e8e8);display:flex;align-items:center;padding:0 12px;gap:10px;color:#aaa;font-family:Georgia,serif;font-size:19px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.guest .grid{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;padding:0 14px 16px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:10.5px;cursor:pointer;background:none;border:0;font-family:inherit}
+.app i{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-style:normal;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:transform .15s}
+.app:active i,.app:hover i{transform:scale(1.08)}
+.app i svg{width:24px;height:24px}
+.navb{height:44px;display:flex;justify-content:space-around;align-items:center;color:#fff}
+.navb button{background:none;border:0;color:#fff;cursor:pointer;padding:8px 18px}
+.navb svg{width:16px;height:16px}
+.fab{position:absolute;right:12px;top:66px;width:44px;height:44px;border-radius:50%;background:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;z-index:5}
+.fab svg{width:20px;height:20px}
+.panel{position:absolute;left:10px;right:10px;top:90px;z-index:11;background:#fff;border-radius:24px;padding:16px;transform:translateY(-12px) scale(.96);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+.panel.on{transform:none;opacity:1;pointer-events:auto}
+.panel .top{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.panel .two button{height:46px;border:0}
+.panel .two .home{background:var(--accent-c);color:var(--accent-strong)}
+.panel .two .off{background:var(--danger-c);color:var(--danger)}
+.panel p{font-size:11.5px;color:var(--muted);margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tools button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;cursor:pointer;color:var(--text);font-family:inherit;padding:4px 0}
+.tools button i{width:42px;height:42px;border-radius:50%;background:var(--surface-muted);display:grid;place-items:center}
+.tools svg{width:19px;height:19px}
+.toast{position:absolute;left:50%;bottom:58px;transform:translate(-50%,20px);background:rgba(26,28,34,.92);color:#fff;font-size:11.5px;padding:9px 14px;border-radius:12px;z-index:20;opacity:0;transition:all .3s;width:max-content;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.gapp{background:#fff;color:var(--text)}
+.gapp .gbar{height:52px;display:flex;align-items:center;padding:0 16px;font-size:17px;font-weight:700;background:#E8EEF9}
+.gapp .gitem{padding:12px 18px;border-bottom:1px solid #eee}
+.gapp .gitem small{display:block;color:#666;font-size:11.5px}
+.narr{display:flex;flex-direction:column;gap:18px;padding-top:12px;max-width:560px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r-md);border:1px solid var(--border);background:#fff;transition:all .35s;opacity:.6}
+.step.act{opacity:1;border-color:var(--accent);box-shadow:0 12px 30px -14px rgba(43,87,201,.5);transform:translateX(6px)}
+.step.done{opacity:.9}
+.step .n{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--surface-muted);color:var(--muted);transition:all .3s}
+.step.act .n{background:var(--accent);color:#fff}
+.step.done .n{background:var(--ok-c);color:var(--ok)}
+.step b{display:block;font-size:15.5px}
+.step span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.under{background:var(--code);color:var(--code-text);border-radius:var(--r-md);padding:18px 20px;font-family:var(--mono);font-size:13px;min-height:134px;position:relative;overflow:hidden}
+.under .ttl{color:#8FA6E8;font-size:11px;letter-spacing:.14em;font-weight:700;margin-bottom:8px;font-family:var(--sans)}
+.under .msg{color:#E6EAF3;line-height:1.6}
+.counters{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap}
+.counters div{font-size:11px;color:#8B93A5}
+.counters b{display:block;font-size:20px;color:#8FE3A8;font-variant-numeric:tabular-nums}
+.demo-ctl{display:flex;gap:10px;flex-wrap:wrap}
+.demo-ctl .btn{height:40px;font-size:14px;padding:0 16px}
+
+/* how */
+.flow-card{padding:28px}
+.flow-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px}
+.sysbtn{font-family:var(--mono);font-size:13.5px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--border-strong);background:#fff;cursor:pointer;font-weight:700;color:var(--text);transition:all .2s}
+.sysbtn:hover{border-color:var(--accent)}
+.sysbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 18px -8px rgba(43,87,201,.7)}
+#flow{width:100%;height:auto;display:block}
+#flow .node rect{fill:#fff;stroke:var(--border-strong);stroke-width:1.5;transition:all .3s}
+#flow .node.lit rect{stroke:var(--accent);stroke-width:2.5;fill:#F3F6FF}
+#flow .node text{font-family:var(--sans);fill:var(--text)}
+#flow .node .t1{font-size:15px;font-weight:800}
+#flow .node .t2{font-size:11.5px;fill:var(--muted)}
+#flow .wire{fill:none;stroke:var(--border-strong);stroke-width:2;stroke-dasharray:6 6}
+#flow .wire.lit{stroke:var(--accent);stroke-dasharray:none;stroke-width:2.5}
+#flow .zone{fill:none;stroke-width:1.5;stroke-dasharray:4 5}
+#flow .zone-t{font-size:11.5px;font-weight:800;letter-spacing:.08em;font-family:var(--sans)}
+.flow-explain{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:var(--accent-soft);border-radius:var(--r-md);padding:18px 20px}
+.flow-explain .badge{font-family:var(--mono);font-weight:800;color:var(--accent-strong);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
+.flow-explain p{margin:0;color:var(--text);font-size:15px}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.mod{padding:20px}
+.mod code{display:inline-block;font-size:12px;color:var(--accent-strong);background:var(--accent-c);padding:2px 8px;border-radius:6px;margin-bottom:10px}
+.mod p{margin:6px 0 0;color:var(--muted);font-size:14px}
+@media (max-width:900px){.mods{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.mods{grid-template-columns:1fr}.flow-explain{grid-template-columns:1fr}}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.feat{padding:24px;transition:transform .25s,box-shadow .25s}
+.feat:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.feat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.feat .ic svg{width:22px;height:22px}
+.feat p{color:var(--muted);font-size:14px;margin:6px 0 0}
+@media (max-width:980px){.feats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.feats{grid-template-columns:1fr}}
+
+/* verify */
+#verify{background:linear-gradient(180deg,var(--bg) 0%,#EAF6EF 45%,#EEF2FD 100%);overflow:hidden}
+#verify-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#verify .wrap{position:relative;z-index:1}
+.vprog{max-width:720px;margin:0 auto 40px;text-align:center}
+.vbar{height:14px;background:#fff;border-radius:999px;border:1px solid var(--border);overflow:hidden;position:relative;margin:14px 0 10px}
+.vbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#2FA463,#1C6B3C);border-radius:999px;transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.vbar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#FFD58A,#FFD58A 6px,#FFE9C7 6px,#FFE9C7 12px);text-decoration:none;transition:all 1.6s}
+.vnums{display:flex;justify-content:center;gap:22px;font-size:14px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.vnums b{color:var(--text);font-size:18px}
+.vgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:12px}
+@media (max-width:1100px){.vgrid{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:700px){.vgrid{grid-template-columns:repeat(3,1fr);gap:10px}.vt .num{font-size:28px}}
+.vt{position:relative;padding:16px 14px 14px;border-radius:20px;background:rgba(255,255,255,.85);border:1.5px solid var(--border);cursor:pointer;text-align:left;font-family:inherit;color:var(--text);transition:transform .2s,box-shadow .2s,border-color .2s;overflow:hidden}
+.vt:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--accent)}
+.vt.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(43,87,201,.15),var(--shadow)}
+.vt .num{font-size:34px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.vt .api{font-size:12px;color:var(--muted);font-weight:600;margin:4px 0 10px}
+.vt.ok{background:linear-gradient(160deg,#fff 30%,#DDF2E4);border-color:#9FD3B2}
+.vt.ok .num{color:var(--ok)}
+.vt.ok:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(47,164,99,.35) 85%,transparent 100%);animation:spin 5s linear infinite;z-index:-1}
+.vt.wip .num{color:var(--wip)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vt .cnt{position:absolute;right:10px;top:10px;font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-c);border-radius:999px;padding:1px 8px}
+.vdetail{margin-top:26px;display:grid;grid-template-columns:1.1fr .9fr;gap:22px;padding:28px}
+.vdetail h3{font-size:26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vdetail .sub{color:var(--muted);font-size:14px;margin:6px 0 18px}
+.vsteps{counter-reset:s;display:flex;flex-direction:column;gap:12px;margin:0 0 22px;padding:0;list-style:none}
+.vsteps li{counter-increment:s;position:relative;padding-left:42px;font-size:15px}
+.vsteps li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--accent-c);color:var(--accent-strong);font-weight:800;display:grid;place-items:center;font-size:13px}
+.vsteps li small{display:block;color:var(--muted);font-size:13px}
+.vbtns{display:flex;flex-wrap:wrap;gap:10px}
+.form-prev{background:var(--surface-muted);border-radius:var(--r-md);padding:18px}
+.form-prev .ttl{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin-bottom:10px}
+.ff{background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:8px}
+.ff span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.ff b{font-family:var(--mono);font-size:13px;font-weight:600}
+.ff.blank b{color:var(--faint);font-family:var(--sans);font-weight:500}
+.form-prev p{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.req{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:30px}
+.req div{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.req code{background:var(--surface-muted);padding:2px 8px;border-radius:6px;font-size:12px}
+@media (max-width:860px){.vdetail{grid-template-columns:minmax(0,1fr);padding:22px}}
+
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative}
+.ladder:before{content:"";position:absolute;left:8%;right:8%;top:38px;height:3px;background:linear-gradient(90deg,var(--un-c),var(--wip-c),var(--accent-c),var(--ok-c))}
+.rung{position:relative;text-align:center;padding:0 8px}
+.rung .badge{width:78px;height:78px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow);position:relative}
+.rung .badge svg{width:32px;height:32px}
+.rung .badge em{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--text);color:#fff;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center}
+.rung p{color:var(--muted);font-size:14px;margin:8px 0 0}
+.rung .who{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-c);padding:3px 10px;border-radius:999px}
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.way{padding:22px;display:flex;flex-direction:column;gap:8px}
+.way p{color:var(--muted);font-size:14px;margin:0;flex:1}
+@media (max-width:900px){.ladder{grid-template-columns:repeat(2,1fr);row-gap:36px}.ladder:before{display:none}.ways{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.ladder,.ways{grid-template-columns:1fr}}
+
+/* start */
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.start .card{padding:28px}
+.ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:o}
+.ol li{counter-increment:o;padding-left:44px;position:relative}
+.ol li:before{content:counter(o);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.ol small{display:block;color:var(--muted)}
+.copy{display:flex;align-items:center;gap:8px;background:var(--code);color:var(--code-text);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:12px;margin-top:8px}
+.copy span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:11px;font-weight:700;font-family:var(--sans)}
+.limits{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+.limits li{display:flex;gap:12px;font-size:15px}
+.limits li i{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--wip-c);color:var(--wip);font-style:normal;font-weight:900;font-size:13px}
+@media (max-width:860px){.start{grid-template-columns:minmax(0,1fr)}}
+
+/* final cta + footer */
+.final{padding:96px 0;text-align:center;background:linear-gradient(120deg,#1D3F99,#2B57C9 45%,#5A4BD8);color:#fff;overflow:hidden}
+.final h2{color:#fff}
+.final .lead{color:rgba(255,255,255,.85);margin:16px auto 32px}
+.final .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.final .btn-white{background:#fff;color:var(--accent-strong)}
+#final-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+footer{padding:40px 0;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer .fl{display:flex;gap:18px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="AppOS">
+      <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#2B57C9"/><path fill="#fff" fill-rule="evenodd" d="M46,29H62A8,8 0 0 1 70,37V71A8,8 0 0 1 62,79H46A8,8 0 0 1 38,71V37A8,8 0 0 1 46,29ZM46,33H62A4,4 0 0 1 66,37V71A4,4 0 0 1 62,75H46A4,4 0 0 1 42,71V37A4,4 0 0 1 46,33Z"/><path fill="#1D3F99" d="M46,33H62A4,4 0 0 1 66,37V71A4,4 0 0 1 62,75H46A4,4 0 0 1 42,71V37A4,4 0 0 1 46,33Z"/><path fill="#fff" fill-rule="evenodd" d="M50.5,42.5H57.5A3.5,3.5 0 0 1 61,46V62A3.5,3.5 0 0 1 57.5,65.5H50.5A3.5,3.5 0 0 1 47,62V46A3.5,3.5 0 0 1 50.5,42.5ZM51,45.25H57A1.25,1.25 0 0 1 58.25,46.5V61.5A1.25,1.25 0 0 1 57,62.75H51A1.25,1.25 0 0 1 49.75,61.5V46.5A1.25,1.25 0 0 1 51,45.25Z"/><path fill="#2B57C9" d="M51,45.25H57A1.25,1.25 0 0 1 58.25,46.5V61.5A1.25,1.25 0 0 1 57,62.75H51A1.25,1.25 0 0 1 49.75,61.5V46.5A1.25,1.25 0 0 1 51,45.25Z"/></svg>
+      AppOS
+    </a>
+    <div class="links">
+      <a href="#demo" data-i18n="nav_demo">在线演示</a>
+      <a href="#how" data-i18n="nav_how">工作原理</a>
+      <a href="#verify" data-i18n="nav_verify">镜像验证</a>
+      <a href="#contribute" data-i18n="nav_contrib">参与贡献</a>
+      <a href="#start" data-i18n="nav_start">开始使用</a>
+    </div>
+    <div class="right">
+      <button class="lang" id="lang" type="button">EN</button>
+      <a class="gh" href="https://github.com/jacksonlin-labs/AppOS" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="lbl">GitHub</span><span class="stars" id="stars" hidden></span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i><span data-i18n="hero_eyebrow">开源 · Apache-2.0 · v0.3.0 已发布</span></span>
+      <h1 data-i18n="hero_title">在手机 App 里，<br>运行一个<span class="grad">完整的官方 Android</span></h1>
+      <p class="lead" data-i18n="hero_lead">AppOS 不 root、不改镜像，用一个<b>用户态内核</b>在普通 App 里直接启动 Google 官方 Android 模拟器系统镜像——字节级原样，开机、触控、装应用、联网，一个都不少。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4v16l13-8z"/></svg><span data-i18n="cta_demo">亲手试一下演示</span></a>
+        <a class="btn btn-green" href="#verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="cta_verify">参与镜像验证</span></a>
+        <a class="btn btn-ghost" href="https://github.com/jacksonlin-labs/AppOS/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg><span data-i18n="cta_dl">下载 APK</span></a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b data-count="0">0</b><span data-i18n="st1">字节修改镜像</span></div>
+        <div class="stat"><b data-count="0">0</b><span data-i18n="st2">需要 root</span></div>
+        <div class="stat"><b data-count="476" data-suffix="/476">0</b><span data-i18n="st3">真机全量回归</span></div>
+        <div class="stat"><b><span data-count="1">0</span>/<span data-count="17">0</span></b><span data-i18n="st4">Android 版本已验证</span></div>
+      </div>
+    </div>
+    <div class="phones" id="phones">
+      <div class="phone-img p1" data-depth="18"><span class="notch"></span><img src="assets/guest-desktop.png" alt="Android 14 guest desktop running inside AppOS" width="540" height="1140"></div>
+      <div class="phone-img p2" data-depth="34"><span class="notch"></span><img src="assets/home.png" alt="AppOS home: image library" width="540" height="1140"></div>
+      <div class="floaty f1"><span class="ic" style="background:var(--ok-c);color:var(--ok)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></span><div><span data-i18n="fl1">Android 14 已验证</span><small>Pixel 5 · Pixel 7</small></div></div>
+      <div class="floaty f2"><span class="ic" style="background:var(--accent-c);color:var(--accent)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><span data-i18n="fl2">无需 root</span><small>untrusted_app</small></div></div>
+      <div class="floaty f3"><span class="ic" style="background:#EFE9FF;color:var(--violet)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg></span><div><span data-i18n="fl3">官方镜像，一字节不改</span><small>dl.google.com</small></div></div>
+    </div>
+  </div>
+  <div class="scroll-hint"><i></i>SCROLL</div>
+</header>
+
+<!-- PROBLEM -->
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-i18n="why_eye">为什么做 AppOS</span>
+      <h2 data-i18n="why_title">想在手机里再跑一个 Android？<br>以前的路都有代价</h2>
+      <p class="lead" data-i18n="why_lead">虚拟化要 root 或系统权限，云手机把数据放在别人的机器上，各种「虚拟机 App」用的是来源不明的修改版 ROM。AppOS 换了一条路：不碰宿主系统，只在 App 里把内核「演」出来。</p>
+    </div>
+    <div class="compare reveal">
+      <table>
+        <thead><tr><th></th><th data-i18n="c_h1">虚拟化 / 容器方案</th><th data-i18n="c_h2">云手机</th><th data-i18n="c_h3">修改版 ROM 类 App</th><th class="us">AppOS</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="c_r1">需要 root / 系统权限</td><td><span class="n" data-i18n="c_usually">通常需要</span></td><td><span class="y" data-i18n="c_no">不需要</span></td><td><span class="m" data-i18n="c_varies">视实现</span></td><td class="us" data-i18n="c_none">完全不需要</td></tr>
+          <tr><td data-i18n="c_r2">系统镜像来源</td><td data-i18n="c_v1">各厂商自建</td><td data-i18n="c_v2">服务商提供</td><td data-i18n="c_v3">第三方修改</td><td class="us" data-i18n="c_v4">Google 官方，原样不改</td></tr>
+          <tr><td data-i18n="c_r3">数据在哪里</td><td data-i18n="c_local">本机</td><td><span class="n" data-i18n="c_remote">远端服务器</span></td><td data-i18n="c_local2">本机</td><td class="us" data-i18n="c_local3">本机，不上传</td></tr>
+          <tr><td data-i18n="c_r4">开源可审计</td><td><span class="m" data-i18n="c_some">部分</span></td><td><span class="n" data-i18n="c_closed">闭源</span></td><td><span class="n" data-i18n="c_mostly">多为闭源</span></td><td class="us">Apache-2.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pillars">
+      <div class="card pillar reveal"><div class="ic" style="background:var(--accent-c);color:var(--accent)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/></svg></div><h3 data-i18n="p1_t">不碰宿主系统</h3><p data-i18n="p1_d">AppOS 就是一个普通 App，运行在 untrusted_app 沙箱里，和计算器 App 拥有一样的权限。不 root、不刷机、不需要 hypervisor。</p></div>
+      <div class="card pillar reveal"><div class="ic" style="background:var(--ok-c);color:var(--ok)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div><h3 data-i18n="p2_t">官方镜像，原样运行</h3><p data-i18n="p2_d">镜像从 dl.google.com 下载或由你导入，按校验和核对，一字节不改。AppOS 自身不分发任何系统镜像。</p></div>
+      <div class="card pillar reveal"><div class="ic" style="background:#EFE9FF;color:var(--violet)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><h3 data-i18n="p3_t">内核在用户态「演」出来</h3><p data-i18n="p3_d">seccomp 把客户机的每条系统调用变成一个信号，由 AppOS 的 shim 和 Rust 写的用户态内核接住：Binder、挂载、设备、网络全在 App 里模拟。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-i18n="demo_eye">交互演示</span>
+      <h2 data-i18n="demo_title">亲手走一遍：<span class="grad">从选镜像到进桌面</span></h2>
+      <p class="lead" data-i18n="demo_lead">下面的手机可以点。界面照着真实 App 1:1 复刻，下载和开机做了加速。试试装一个「未验证」的版本，看看适配是怎么开始的。</p>
+    </div>
+    <div class="demo">
+      <div class="device reveal" id="device">
+        <div class="screen" id="screen">
+          <div class="sb" id="sb"><span id="clock">9:41</span><span class="cam"></span><span>
+            <svg width="44" height="12" viewBox="0 0 44 12" fill="currentColor"><path d="M2 9h2v3H2zM6 6h2v6H6zM10 3h2v9h-2zM14 0h2v12h-2z"/><rect x="24" y="1" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="26" y="3" width="12" height="6" rx="1"/></svg></span></div>
+
+          <!-- HOME -->
+          <div class="view" id="v-home">
+            <div class="ah"><div><h4>AppOS</h4><small data-i18n="d_sub">Pixel 7 · 可用存储 42.5 GB</small></div>
+              <div class="icons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.6 5.2"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div></div>
+            <div class="scroll" id="home-scroll">
+              <div class="lbl" data-i18n="d_mine">我的系统</div>
+              <div id="mine"></div>
+              <div class="lbl" style="display:flex;justify-content:space-between"><span data-i18n="d_avail">可下载的官方镜像</span><span style="color:var(--accent);font-weight:700;font-size:12px" data-i18n="d_import">导入 zip</span></div>
+              <div class="legend"><span class="chip ok" data-i18n="d_lg1">已验证 · 稳定可用</span><span class="chip wip" data-i18n="d_lg2">适配中</span><span class="chip un" data-i18n="d_lg3">未验证 · 可能开不了机</span></div>
+              <div class="list" id="avail"></div>
+            </div>
+          </div>
+
+          <!-- BOOT -->
+          <div class="view boot hidden" id="v-boot">
+            <div class="head"><div class="tile ok" id="b-tile">14</div><div><h4 id="b-title">正在开机 Android 14</h4><small id="b-time">已用 0 秒</small></div></div>
+            <div class="stages" id="stages">
+              <div class="prog" style="margin:0 0 10px"><i id="b-prog"></i></div>
+            </div>
+            <div class="console" id="console"></div>
+          </div>
+
+          <!-- GUEST -->
+          <div class="view guest hidden" id="v-guest">
+            <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b8bd6" stroke-width="2.4"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5" stroke="#c4793a"/></svg>Google</div>
+            <div class="grid">
+              <button class="app" data-app="settings"><i style="background:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="#4A5060" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><span data-i18n="g_set">设置</span></button>
+              <button class="app" data-app="gallery"><i style="background:#4F86EC"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="8" cy="9" r="2.4"/><path d="M3 19l6-7 4 4 3-3 5 6z"/></svg></i>Gallery</button>
+              <button class="app" data-app="files"><i style="background:#fff"><svg viewBox="0 0 24 24" fill="#1A73E8"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><span data-i18n="g_files">文件</span></button>
+              <button class="app" data-app="chrome"><i style="background:#fff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#34A853"/><path d="M12 2a10 10 0 0 1 8.7 5H12z" fill="#EA4335"/><path d="M3.3 7A10 10 0 0 0 12 22l4.3-7.5z" fill="#FBBC04"/><circle cx="12" cy="12" r="4.2" fill="#4285F4" stroke="#fff" stroke-width="1.6"/></svg></i>WebView</button>
+              <button class="app" data-app="phone"><i style="background:#fff"><svg viewBox="0 0 24 24" fill="#1A73E8"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></i><span data-i18n="g_phone">电话</span></button>
+              <button class="app" data-app="msg"><i style="background:#fff"><svg viewBox="0 0 24 24" fill="#7CB342"><path d="M4 4h16v12H8l-4 4z"/></svg></i><span data-i18n="g_msg">短信</span></button>
+              <button class="app" data-app="apk"><i style="background:#fff"><svg viewBox="0 0 24 24" fill="#3DDC84"><path d="M6 18c0 .6.4 1 1 1h1v3h2v-3h4v3h2v-3h1c.6 0 1-.4 1-1V8H6zM3.5 8C2.7 8 2 8.7 2 9.5v7a1.5 1.5 0 0 0 3 0v-7C5 8.7 4.3 8 3.5 8zm17 0c-.8 0-1.5.7-1.5 1.5v7a1.5 1.5 0 0 0 3 0v-7c0-.8-.7-1.5-1.5-1.5zM15.5 2.2l1.3-1.3-.7-.7-1.5 1.5A6 6 0 0 0 12 1c-1 0-1.9.2-2.6.7L7.9.2l-.7.7 1.3 1.3A6 6 0 0 0 6 7h12a6 6 0 0 0-2.5-4.8zM10 5H9V4h1zm5 0h-1V4h1z"/></svg></i>API Demos</button>
+              <button class="app" data-app="cam"><i style="background:#4F86EC"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4z"/><circle cx="12" cy="13" r="3.6" fill="#4F86EC"/></svg></i><span data-i18n="g_cam">相机</span></button>
+            </div>
+            <div class="navb"><button data-nav="back" aria-label="back"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12 2v12L3 8z"/></svg></button><button data-nav="home" aria-label="home"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6"/></svg></button><button data-nav="recent" aria-label="recent"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1"/></svg></button></div>
+            <button class="fab" id="fab" aria-label="AppOS panel"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1C22" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+          </div>
+
+          <!-- GUEST APP -->
+          <div class="view gapp hidden" id="v-gapp">
+            <div class="gbar" id="ga-title">关于手机</div>
+            <div id="ga-body"></div>
+            <div class="navb" style="margin-top:auto;background:#222"><button data-nav="back" aria-label="back"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12 2v12L3 8z"/></svg></button><button data-nav="home" aria-label="home"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6"/></svg></button><button data-nav="recent" aria-label="recent"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="1"/></svg></button></div>
+          </div>
+
+          <div class="scrim" id="scrim"></div>
+          <!-- license sheet -->
+          <div class="sheet" id="sheet">
+            <div class="grab"></div>
+            <h5 id="lic-title">下载 Android 14 之前，请先阅读镜像许可</h5>
+            <p data-i18n="d_licp">这份系统镜像由 Google 以 Android SDK License 发布。AppOS 不分发它，只从官方地址下载，或校验你已有的官方文件。</p>
+            <div class="kv"><span data-i18n="d_src">来源</span><b id="lic-src" class="mono" style="font-size:11px">dl.google.com/…/arm64-v8a-34_r04.zip</b><span data-i18n="d_size">下载大小</span><b id="lic-size">672 MB</b><span data-i18n="d_net">当前网络</span><b data-i18n="d_wifi">Wi-Fi（非计费）</b></div>
+            <div class="lic">Terms and Conditions<br><br>This is the Android Software Development Kit License Agreement<br>1. Introduction<br>1.1 The Android Software Development Kit…</div>
+            <div class="two"><button id="lic-no" data-i18n="d_decline">不同意</button><button class="solid hint" id="lic-yes" data-i18n="d_agree">同意</button></div>
+          </div>
+          <!-- dialogs -->
+          <div class="dialog" id="dlg"></div>
+          <!-- guest panel -->
+          <div class="panel" id="panel">
+            <div class="top"><div class="tile ok" id="pn-tile" style="width:46px;height:46px">14</div><div><b style="font-size:16px" id="pn-title">Android 14 · 运行中</b><div class="sys-sub" id="pn-sub">已运行 不到 1 分钟</div></div></div>
+            <div class="two"><button class="home" id="pn-home" data-i18n="d_backhome">回到主界面</button><button class="off" id="pn-off" data-i18n="d_poweroff">关机</button></div>
+            <p id="pn-note">回到主界面后，Android 14 继续在后台运行，可从通知栏随时回来。要换别的 Android 版本，先关机。</p>
+            <div class="tools">
+              <button data-tool="apk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg></i><span data-i18n="t_apk">装应用</span></button>
+              <button data-tool="file"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg></i><span data-i18n="t_file">导入文件</span></button>
+              <button data-tool="clip"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/></svg></i><span data-i18n="t_clip">剪贴板</span></button>
+              <button data-tool="set"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></i><span data-i18n="t_set">设置</span></button>
+            </div>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+
+      <div class="narr">
+        <div class="steps" id="steps">
+          <div class="step" data-s="0"><span class="n">1</span><div><b data-i18n="s1_t">选一个官方镜像</b><span data-i18n="s1_d">主界面就是镜像库。点 Android 14 的「下载」。</span></div></div>
+          <div class="step" data-s="1"><span class="n">2</span><div><b data-i18n="s2_t">你来决定是否同意许可</b><span data-i18n="s2_d">镜像属于 Google，由你阅读 SDK License 后同意，同一版本只问一次。</span></div></div>
+          <div class="step" data-s="2"><span class="n">3</span><div><b data-i18n="s3_t">下载、校验、在手机上解包</b><span data-i18n="s3_d">断点续传，按 sha1/sha256 校验，解包进内容寻址存储，中断也不会坏。</span></div></div>
+          <div class="step" data-s="3"><span class="n">4</span><div><b data-i18n="s4_t">真实开机，每一步都看得见</b><span data-i18n="s4_d">加载镜像 → 内核与 init → 系统服务 → 桌面，控制台日志实时滚动。</span></div></div>
+          <div class="step" data-s="4"><span class="n">5</span><div><b data-i18n="s5_t">像真手机一样用</b><span data-i18n="s5_d">点桌面图标、点右上角悬浮按钮：装应用、传文件、剪贴板、关机。</span></div></div>
+        </div>
+        <div class="under" aria-live="polite">
+          <div class="ttl" data-i18n="under_ttl">幕后发生了什么</div>
+          <div class="msg" id="under-msg"></div>
+          <div class="counters" id="counters" hidden>
+            <div><b id="c-sys">0</b><span data-i18n="cnt1">已拦截系统调用</span></div>
+            <div><b id="c-bnd">0</b><span data-i18n="cnt2">Binder 事务</span></div>
+            <div><b id="c-proc">0</b><span data-i18n="cnt3">客户机进程</span></div>
+          </div>
+        </div>
+        <div class="demo-ctl">
+          <button class="btn btn-ghost" id="demo-reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span data-i18n="d_reset">重新开始</span></button>
+          <button class="btn btn-ghost" id="demo-try15" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-i18n="d_try15">试试未验证的 Android 15</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-i18n="how_eye">工作原理</span>
+      <h2 data-i18n="how_title">每一条系统调用，<span class="grad">都被 AppOS 接住</span></h2>
+      <p class="lead" data-i18n="how_lead">客户机以为自己跑在 Linux 内核上。实际上它每执行一次 <code>svc</code>，都会被 seccomp 变成一个 SIGSYS 信号，交给 AppOS。选一个调用，看它走哪条路。</p>
+    </div>
+    <div class="card flow-card reveal">
+      <div class="flow-btns" id="flow-btns">
+        <button class="sysbtn on" data-sc="getpid">getpid()</button>
+        <button class="sysbtn" data-sc="openat">openat("/system/…")</button>
+        <button class="sysbtn" data-sc="binder">ioctl(binder, BC_TRANSACTION)</button>
+        <button class="sysbtn" data-sc="connect">connect(tcp, 443)</button>
+      </div>
+      <svg id="flow" viewBox="0 0 1000 340" role="img" aria-label="syscall flow">
+        <rect class="zone" x="12" y="18" width="590" height="310" rx="18" stroke="#2B57C9"/>
+        <text class="zone-t" x="30" y="42" fill="#2B57C9" data-i18n-svg="z1">每个客户机进程的地址空间</text>
+        <rect class="zone" x="624" y="18" width="364" height="310" rx="18" stroke="#7B5CF0"/>
+        <text class="zone-t" x="642" y="42" fill="#7B5CF0" data-i18n-svg="z2">AppOS 用户态内核服务（Rust）</text>
+        <path class="wire" id="w1" d="M150 115 H 320"/>
+        <path class="wire" id="w3" d="M395 160 V 200"/>
+        <path class="wire" id="w4" d="M470 100 H 660"/>
+        <path class="wire" id="w9" d="M470 130 C 570 130 560 250 660 250"/>
+        <g class="node" id="n1"><rect x="30" y="70" width="120" height="90" rx="14"/><text class="t1" x="90" y="106" text-anchor="middle" data-i18n-svg="n1a">客户机进程</text><text class="t2" x="90" y="128" text-anchor="middle">svc #0</text></g>
+        <g class="node" id="n3"><rect x="320" y="70" width="150" height="90" rx="14"/><text class="t1" x="395" y="102" text-anchor="middle">shim · SIGSYS</text><text class="t2" x="395" y="124" text-anchor="middle" data-i18n-svg="n3b">信号处理函数</text><text class="t2" x="395" y="142" text-anchor="middle" data-i18n-svg="n3c">（自身 svc 按地址豁免）</text></g>
+        <g class="node" id="n4"><rect x="320" y="200" width="150" height="80" rx="14"/><text class="t1" x="395" y="234" text-anchor="middle" data-i18n-svg="n4a">就地应答</text><text class="t2" x="395" y="256" text-anchor="middle">fast path · sigreturn</text></g>
+        <g class="node" id="n5"><rect x="660" y="70" width="300" height="70" rx="14"/><text class="t1" x="810" y="100" text-anchor="middle">Binder · mounts · devices</text><text class="t2" x="810" y="122" text-anchor="middle" data-i18n-svg="n5b">净室 Binder 状态机 · 挂载表 · goldfish</text></g>
+        <g class="node" id="n6"><rect x="660" y="215" width="300" height="70" rx="14"/><text class="t1" x="810" y="245" text-anchor="middle">Socket stand-in · relay</text><text class="t2" x="810" y="267" text-anchor="middle" data-i18n-svg="n6b">本地端口表 · 出站闸门（默认关）</text></g>
+        <g transform="translate(195 82)"><rect x="0" y="0" width="70" height="56" rx="10" fill="#FFF4E0" stroke="#F0B45A" stroke-width="1.5"/><text x="35" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#7A4A00">seccomp</text><text x="35" y="41" text-anchor="middle" font-size="9.5" fill="#7A4A00">RET_TRAP</text></g>
+        <circle id="pkt" r="9" fill="#2B57C9" cx="90" cy="115" opacity="0"/>
+        <circle id="pkt-glow" r="20" fill="#2B57C9" cx="90" cy="115" opacity="0"/>
+      </svg>
+      <div style="display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--muted);margin-top:6px"><span><b style="color:#2B57C9">●</b> <span data-i18n="pk1">系统调用</span></span><span><b style="color:#1C6B3C">●</b> <span data-i18n="pk2">返回结果</span></span></div>
+      <div class="flow-explain"><span class="badge" id="fx-badge">getpid()</span><p id="fx-text"></p></div>
+    </div>
+    <div class="mods">
+      <div class="card mod reveal"><code>loader/app</code><h3 data-i18n="m1_t">壳 App（Java）</h3><p data-i18n="m1_d">镜像库、下载解包、输入与画面、音频剪贴板文件桥、内置 adb 客户端。</p></div>
+      <div class="card mod reveal"><code>loader/shim</code><h3 data-i18n="m2_t">loader + shim（C）</h3><p data-i18n="m2_d">固定地址 0x5a00000000 的静态加载器；常驻每个客户机进程的 SIGSYS 处理函数。</p></div>
+      <div class="card mod reveal"><code>ukernel</code><h3 data-i18n="m3_t">用户态内核（Rust）</h3><p data-i18n="m3_d">净室 Binder、挂载命名空间与 APEX、goldfish 设备、属性、netlink、网络中继。</p></div>
+      <div class="card mod reveal"><code>gfx</code><h3 data-i18n="m4_t">gfxstream 后端</h3><p data-i18n="m4_d">把客户机的 GLES / Vulkan 指令流解码到 App 的 Surface 上，GPU 加速出图。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-i18n="f_eye">能力一览</span>
+      <h2 data-i18n="f_title">不是演示品，是能日用的第二个 Android</h2>
+    </div>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<!-- VERIFY -->
+<section id="verify">
+  <canvas id="verify-particles" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" style="background:var(--ok-c);color:var(--ok)"><i style="background:var(--ok)"></i><span data-i18n="v_eye">最需要你的地方</span></span>
+      <h2 data-i18n="v_title">一起把 <span class="grad">Android 5 → 17</span> 全部点亮</h2>
+      <p class="lead" data-i18n="v_lead">镜像库里有 17 个官方 arm64 版本，目前只有 Android 14 通过了全量回归。每一份运行报告都能帮我们定位下一个要补的系统调用或设备。不用写代码——装上、开机、提交报告就是贡献。</p>
+    </div>
+    <div class="vprog reveal">
+      <div class="vbar"><i id="vbar-ok"></i><u id="vbar-wip"></u></div>
+      <div class="vnums"><span><b id="vn-ok">1</b> <span data-i18n="vn1">已验证</span></span><span><b id="vn-wip">0</b> <span data-i18n="vn2">适配中</span></span><span><b id="vn-un">16</b> <span data-i18n="vn3">等你来验证</span></span><span id="vn-rep" hidden><b id="vn-reports">0</b> <span data-i18n="vn4">份运行报告</span></span></div>
+    </div>
+    <div class="vgrid reveal" id="vgrid"></div>
+    <div class="card vdetail reveal" id="vdetail"></div>
+    <div class="req reveal">
+      <div><b data-i18n="rq0">你的手机能跑吗？</b></div>
+      <div>arm64 <code>adb shell getprop ro.product.cpu.abi</code></div>
+      <div><span data-i18n="rq1">4 KB 页</span> <code>adb shell getconf PAGE_SIZE</code></div>
+      <div><span data-i18n="rq2">建议 8 GB 内存 · 约 6 GB 空闲存储</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTRIBUTE -->
+<section id="contribute">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-i18n="l_eye">贡献路径</span>
+      <h2 data-i18n="l_title">从一份报告，到一个「已验证」</h2>
+      <p class="lead" data-i18n="l_lead">每个版本都沿着同一条路往上走。你可以停在任何一级——每一级都在推动它前进。</p>
+    </div>
+    <div class="ladder">
+      <div class="rung reveal"><div class="badge"><em>1</em><svg viewBox="0 0 24 24" fill="none" stroke="#4A5060" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></div><h3 data-i18n="r1_t">提交运行报告</h3><p data-i18n="r1_d">装上 AppOS，下载一个未验证版本并启动。出错时 App 会帮你生成只含 5 个字段的报告。</p><span class="who" data-i18n="r1_w">任何有 Pixel / arm64 手机的人</span></div>
+      <div class="rung reveal"><div class="badge"><em>2</em><svg viewBox="0 0 24 24" fill="none" stroke="#7A4A00" stroke-width="2"><path d="M12 2v6M12 22v-6M2 12h6M22 12h-6"/><circle cx="12" cy="12" r="3"/></svg></div><h3 data-i18n="r2_t">认领一个版本</h3><p data-i18n="r2_d">在该版本的 issue 下留言认领，它在镜像库里变成「适配中」，附上追踪 issue。</p><span class="who" data-i18n="r2_w">愿意深入一个版本的人</span></div>
+      <div class="rung reveal"><div class="badge"><em>3</em><svg viewBox="0 0 24 24" fill="none" stroke="#2B57C9" stroke-width="2"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div><h3 data-i18n="r3_t">补齐差异 + 用例</h3><p data-i18n="r3_d">对照卡住的开机阶段和日志，在 shim / 用户态内核里补系统调用、设备或 Binder 行为，配上能区分前后的用例。</p><span class="who" data-i18n="r3_w">C / Rust / Android 系统开发者</span></div>
+      <div class="rung reveal"><div class="badge"><em>4</em><svg viewBox="0 0 24 24" fill="none" stroke="#1C6B3C" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></div><h3 data-i18n="r4_t">全量回归 → 已验证</h3><p data-i18n="r4_d">在官方支持机型上跑通全量真机用例，且 Android 14 不退化，版本标为「已验证」，随下个版本发布。</p><span class="who" data-i18n="r4_w">维护者与你一起</span></div>
+    </div>
+    <div class="ways">
+      <a class="card way reveal" href="https://github.com/jacksonlin-labs/AppOS/blob/main/docs/adaptation.md" target="_blank" rel="noopener"><h3 data-i18n="w1_t">📘 适配指南</h3><p data-i18n="w1_d">三档状态、报告方式、从解包到回归的完整步骤。</p><b data-i18n="go">去看看 →</b></a>
+      <a class="card way reveal" href="https://github.com/jacksonlin-labs/AppOS/issues?q=is%3Aissue+label%3Aadaptation" target="_blank" rel="noopener"><h3 data-i18n="w2_t">🧭 适配看板</h3><p data-i18n="w2_d">所有带 adaptation 标签的报告与追踪 issue，先搜再报。</p><b data-i18n="go">去看看 →</b></a>
+      <a class="card way reveal" href="https://github.com/jacksonlin-labs/AppOS/discussions" target="_blank" rel="noopener"><h3 data-i18n="w3_t">💬 讨论区</h3><p data-i18n="w3_d">想法、问题、在其他机型上的体验，都欢迎来聊。</p><b data-i18n="go">去看看 →</b></a>
+      <a class="card way reveal" href="https://github.com/jacksonlin-labs/AppOS/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><h3 data-i18n="w4_t">🛠 代码与文档</h3><p data-i18n="w4_d">修 bug、补用例、翻译用户手册（英文版还空着）。</p><b data-i18n="go">去看看 →</b></a>
+    </div>
+  </div>
+</section>
+
+<!-- START -->
+<section id="start" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow" data-i18n="q_eye">开始使用</span><h2 data-i18n="q_title">四步装上 AppOS</h2></div>
+    <div class="start">
+      <div class="card reveal">
+        <ol class="ol">
+          <li><b data-i18n="q1_t">下载 APK 并核对校验和</b><small data-i18n="q1_d">从 GitHub Releases 下载 appos-0.3.0-release.apk 与 .sha256。</small>
+            <div class="copy"><span id="sha">42aabab6308f8beebc67d43262e2fc0a27281fd004e2c73a11ab4ca141ef7ed6</span><button data-copy="sha" data-i18n="copy">复制</button></div></li>
+          <li><b data-i18n="q2_t">安装并走完首启向导</b><small data-i18n="q2_d">设备自检，并在开发者选项里打开「停用子进程限制」（必需）。</small></li>
+          <li><b data-i18n="q3_t">下载 Android 14</b><small data-i18n="q3_d">阅读并同意镜像许可，等待下载与解包（几分钟）。</small></li>
+          <li><b data-i18n="q4_t">点「启动」</b><small data-i18n="q4_d">首次开机约 1–2 分钟，自动进入客户机桌面。</small></li>
+        </ol>
+        <div class="cta-row" style="margin-top:24px">
+          <a class="btn btn-primary" href="https://github.com/jacksonlin-labs/AppOS/releases/download/0.3.0/appos-0.3.0-release.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg><span data-i18n="q_dl">下载 0.3.0（4.8 MB）</span></a>
+          <a class="btn btn-ghost" href="https://github.com/jacksonlin-labs/AppOS/blob/main/manual/README.md" target="_blank" rel="noopener" data-i18n="q_manual">用户手册</a>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:16px"><span data-i18n="q_cert">签名证书 SHA-256：</span><div class="copy"><span id="cert">059fb078baa9b126b49f4b5460c34cef233cf1cc6fbb7bf2fd4a3b13fd339d5b</span><button data-copy="cert" data-i18n="copy">复制</button></div></div>
+      </div>
+      <div class="card reveal">
+        <h3 style="margin-bottom:18px" data-i18n="lim_t">使用前，请先知道这些</h3>
+        <ul class="limits">
+          <li><i>!</i><span data-i18n="lim1"><b>不是安全沙箱。</b>客户机与 AppOS 同一个 Linux uid，不要用它隔离不可信应用。</span></li>
+          <li><i>!</i><span data-i18n="lim2">官方支持 <b>Pixel 5（Android 14）</b>与 <b>Pixel 7（Android 17）</b>；其他 arm64、4 KB 页机型尽力而为，16 KB 页设备不支持。</span></li>
+          <li><i>!</i><span data-i18n="lim3">客户机里没有 Google 服务；不绕过 Play Integrity 或任何风控。</span></li>
+          <li><i>!</i><span data-i18n="lim4">运行中约占 1.3–1.9 GB 内存；客户机应用的原生库须为 arm64。</span></li>
+          <li><i>!</i><span data-i18n="lim5">需要在开发者选项里打开「停用子进程限制」，否则系统会杀掉客户机进程。</span></li>
+        </ul>
+        <a style="display:inline-block;margin-top:18px;font-weight:700" href="https://github.com/jacksonlin-labs/AppOS/blob/main/manual/known-limitations.md" target="_blank" rel="noopener" data-i18n="lim_more">完整的已知限制 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <canvas id="final-particles" aria-hidden="true"></canvas>
+  <div class="wrap" style="position:relative">
+    <h2 data-i18n="fin_t">下一个被点亮的版本，可能就来自你的报告</h2>
+    <p class="lead" data-i18n="fin_d">AppOS 是非商业的开源项目。给它一个 Star、在你的手机上跑一个版本、或者认领一个版本——都很重要。</p>
+    <div class="cta-row" style="justify-content:center">
+      <a class="btn btn-white" href="#verify" data-i18n="fin_b1">选一个版本去验证</a>
+      <a class="btn btn-ghost" href="https://github.com/jacksonlin-labs/AppOS" target="_blank" rel="noopener" data-i18n="fin_b2">在 GitHub 上 Star</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div data-i18n="foot1">AppOS · Apache-2.0 · 非商业开源项目。Android 是 Google LLC 的商标；AppOS 与 Google 无关。系统镜像由 Google 以 Android SDK License 发布，AppOS 不分发。</div>
+    <div class="fl"><a href="https://github.com/jacksonlin-labs/AppOS" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/jacksonlin-labs/AppOS/releases" target="_blank" rel="noopener">Releases</a><a href="https://github.com/jacksonlin-labs/AppOS/blob/main/docs/architecture.md" target="_blank" rel="noopener" data-i18n="foot_arch">架构</a><a href="https://github.com/jacksonlin-labs/AppOS/blob/main/SECURITY.md" target="_blank" rel="noopener" data-i18n="foot_sec">安全</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const REPO = 'https://github.com/jacksonlin-labs/AppOS';
+const APP_VERSION = '0.3.0';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- i18n ---------------- */
+const EN = {
+  nav_demo:'Live demo', nav_how:'How it works', nav_verify:'Verify images', nav_contrib:'Contribute', nav_start:'Get started',
+  hero_eyebrow:'Open source · Apache-2.0 · v0.3.0 released',
+  hero_title:'A full, <span class="grad">official Android</span><br>inside an app on your phone',
+  hero_lead:'No root. No modified images. AppOS boots Google\'s official Android Emulator system images byte for byte inside an ordinary app, using a <b>user-space kernel</b> — boot, touch, apps and networking included.',
+  cta_demo:'Try the live demo', cta_verify:'Help verify images', cta_dl:'Download APK',
+  st1:'bytes of the image modified', st2:'root required', st3:'device regression tests', st4:'Android versions verified',
+  fl1:'Android 14 verified', fl2:'No root', fl3:'Official image, untouched',
+  why_eye:'Why AppOS', why_title:'A second Android on your phone?<br>Every option so far had a catch',
+  why_lead:'Virtualization needs root or system privileges, cloud phones keep your data on someone else\'s server, and "VM apps" ship modified ROMs of unclear origin. AppOS takes another road: leave the host alone and emulate the kernel inside the app.',
+  c_h1:'Virtualization / containers', c_h2:'Cloud phones', c_h3:'Modified-ROM apps', c_r1:'Root / system privileges', c_usually:'Usually', c_no:'No', c_varies:'Depends', c_none:'None at all',
+  c_r2:'System image source', c_v1:'Vendor-built', c_v2:'Provider-supplied', c_v3:'Third-party modified', c_v4:'Google official, unmodified',
+  c_r3:'Where your data lives', c_local:'On device', c_remote:'Remote server', c_local2:'On device', c_local3:'On device, never uploaded',
+  c_r4:'Open source, auditable', c_some:'Partly', c_closed:'Closed', c_mostly:'Mostly closed',
+  p1_t:'Leaves the host alone', p1_d:'AppOS is a normal app in the untrusted_app sandbox — the same privileges as a calculator. No root, no flashing, no hypervisor.',
+  p2_t:'Official images, run as-is', p2_d:'Images come from dl.google.com or your own copy, are checked against their checksums and never modified. AppOS ships no system image itself.',
+  p3_t:'A kernel, played in user space', p3_d:'seccomp turns every guest system call into a signal that AppOS\'s shim and a Rust user-space kernel answer: Binder, mounts, devices and networking all emulated in the app.',
+  demo_eye:'Interactive demo', demo_title:'Walk through it: <span class="grad">from image to desktop</span>',
+  demo_lead:'The phone below is clickable — a 1:1 replica of the real app, with download and boot sped up. Try an Unverified version to see how adaptation starts.',
+  d_sub:'Pixel 7 · 42.5 GB free', d_mine:'My systems', d_avail:'Official images', d_import:'Import zip', d_lg1:'Verified · stable', d_lg2:'Adapting', d_lg3:'Unverified · may not boot',
+  d_licp:'This system image is published by Google under the Android SDK License. AppOS does not distribute it; it only downloads from the official address or checks your official file.',
+  d_src:'Source', d_size:'Download', d_net:'Network', d_wifi:'Wi-Fi (unmetered)', d_decline:'Decline', d_agree:'Agree',
+  d_backhome:'Back to home', d_poweroff:'Shut down', t_apk:'Install app', t_file:'Import file', t_clip:'Clipboard', t_set:'Settings',
+  g_set:'Settings', g_files:'Files', g_phone:'Phone', g_msg:'Messages', g_cam:'Camera',
+  s1_t:'Pick an official image', s1_d:'The home screen is the image library. Tap “Download” on Android 14.',
+  s2_t:'You decide on the license', s2_d:'The image is Google\'s: you read the SDK License and agree — once per license version.',
+  s3_t:'Download, verify, unpack on the phone', s3_d:'Resumable, checked by sha1/sha256, unpacked into a content-addressed store that survives interruptions.',
+  s4_t:'A real boot, every stage visible', s4_d:'Load image → kernel & init → system services → desktop, with the console log streaming.',
+  s5_t:'Use it like a phone', s5_d:'Tap the desktop icons and the floating button: install apps, move files, clipboard, shut down.',
+  under_ttl:'BEHIND THE SCENES', cnt1:'syscalls trapped', cnt2:'Binder transactions', cnt3:'guest processes',
+  d_reset:'Start over', d_try15:'Try Unverified Android 15',
+  how_eye:'How it works', how_title:'Every system call <span class="grad">lands in AppOS</span>',
+  how_lead:'The guest believes it runs on a Linux kernel. In fact each <code>svc</code> it executes becomes a SIGSYS signal via seccomp and is handed to AppOS. Pick a call and watch its route.',
+  m1_t:'Shell app (Java)', m1_d:'Image library, download & unpack, input and display, audio / clipboard / file bridges, built-in adb client.',
+  m2_t:'Loader + shim (C)', m2_d:'Static loader at the fixed address 0x5a00000000; a SIGSYS handler living in every guest process.',
+  m3_t:'User-space kernel (Rust)', m3_d:'Clean-room Binder, mount namespaces & APEX, goldfish devices, properties, netlink, the network relay.',
+  m4_t:'gfxstream backend', m4_d:'Decodes the guest\'s GLES / Vulkan streams onto the app\'s Surface with GPU acceleration.',
+  f_eye:'Capabilities', f_title:'Not a toy — a second Android you can use daily',
+  v_eye:'Where we need you most', v_title:'Light up <span class="grad">Android 5 → 17</span>, together',
+  v_lead:'The library lists 17 official arm64 versions; so far only Android 14 passes the full regression. Every run report points at the next system call or device to add. No code needed — install, boot, report.',
+  vn1:'verified', vn2:'adapting', vn3:'waiting for you', vn4:'run reports',
+  rq0:'Can your phone run it?', rq1:'4 KB pages', rq2:'8 GB RAM recommended · about 6 GB free storage',
+  l_eye:'The path', l_title:'From one report to “Verified”', l_lead:'Every version climbs the same ladder. Stop at any rung — each one moves it forward.',
+  r1_t:'Send a run report', r1_d:'Install AppOS, download an Unverified version and start it. On failure the app drafts a report with just five fields.', r1_w:'Anyone with a Pixel / arm64 phone',
+  r2_t:'Claim a version', r2_d:'Comment on its issue to claim it; it becomes “Adapting” in the library, with a tracking issue.', r2_w:'People who want to go deep on one version',
+  r3_t:'Close the gaps + tests', r3_d:'From the stuck boot stage and logs, add the missing system calls, devices or Binder behaviour in the shim / user-space kernel, with tests that tell before from after.', r3_w:'C / Rust / Android platform developers',
+  r4_t:'Full regression → Verified', r4_d:'Pass the full device suite on the supported phones without regressing Android 14; the version ships as “Verified”.', r4_w:'Maintainers, together with you',
+  w1_t:'📘 Adaptation guide', w1_d:'The three states, how to report, and every step from unpacking to regression.',
+  w2_t:'🧭 Adaptation board', w2_d:'All reports and tracking issues labelled adaptation — search before you report.',
+  w3_t:'💬 Discussions', w3_d:'Ideas, questions, how it runs on other phones — come and talk.',
+  w4_t:'🛠 Code & docs', w4_d:'Fix bugs, add tests, translate the user manual (the English version is still empty).', go:'Open →',
+  q_eye:'Get started', q_title:'Install AppOS in four steps',
+  q1_t:'Download the APK and check it', q1_d:'Get appos-0.3.0-release.apk and its .sha256 from GitHub Releases.',
+  q2_t:'Install and run the first-run wizard', q2_d:'Device check, then turn off “child process restrictions” in Developer options (required).',
+  q3_t:'Download Android 14', q3_d:'Read and accept the image license; download and unpack take a few minutes.',
+  q4_t:'Tap “Start”', q4_d:'The first boot takes 1–2 minutes and lands on the guest desktop.',
+  q_dl:'Download 0.3.0 (4.8 MB)', q_manual:'User manual', q_cert:'Signing certificate SHA-256:', copy:'Copy',
+  lim_t:'Know this before you start',
+  lim1:'<b>Not a security sandbox.</b> The guest runs under the same Linux uid as AppOS — don\'t use it to isolate untrusted apps.',
+  lim2:'Officially supported: <b>Pixel 5 (Android 14)</b> and <b>Pixel 7 (Android 17)</b>. Other arm64 phones with 4 KB pages: best effort. 16 KB page devices: not supported.',
+  lim3:'No Google services in the guest; AppOS does not bypass Play Integrity or any anti-fraud checks.',
+  lim4:'A running guest uses about 1.3–1.9 GB of RAM; guest apps\' native code must be arm64.',
+  lim5:'“Disable child process restrictions” must be on in Developer options, or Android kills guest processes.',
+  lim_more:'All known limitations →',
+  fin_t:'The next version to light up may come from your report',
+  fin_d:'AppOS is a non-commercial open-source project. A star, one version run on your phone, or a claimed version — all of it matters.',
+  fin_b1:'Pick a version to verify', fin_b2:'Star on GitHub',
+  foot1:'AppOS · Apache-2.0 · non-commercial open source. Android is a trademark of Google LLC; AppOS is not affiliated with Google. System images are published by Google under the Android SDK License and are not distributed by AppOS.',
+  foot_arch:'Architecture', foot_sec:'Security',
+  z1:'ADDRESS SPACE OF EVERY GUEST PROCESS', z2:'APPOS USER-SPACE KERNEL (RUST)', n1a:'Guest process', n3b:'signal handler', n3c:'(own svc exempt by address)', n4a:'Answer in place', pk1:'system call', pk2:'result', n5b:'clean-room Binder · mount table · goldfish', n6b:'local port table · outbound gate (off)'
+};
+const ZH = {};
+$$('[data-i18n]').forEach(el => ZH[el.dataset.i18n] = el.innerHTML);
+$$('[data-i18n-svg]').forEach(el => ZH[el.dataset.i18nSvg] = el.textContent);
+let lang = localStorage.getItem('appos-lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+const T = (zh, en) => lang === 'zh' ? zh : en;
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  const d = lang === 'zh' ? ZH : EN;
+  $$('[data-i18n]').forEach(el => { const v = d[el.dataset.i18n]; if (v != null) el.innerHTML = v; });
+  $$('[data-i18n-svg]').forEach(el => { const v = d[el.dataset.i18nSvg]; if (v != null) el.textContent = v; });
+  $('#lang').textContent = lang === 'zh' ? 'EN' : '中文';
+  document.title = T('AppOS · 在手机 App 里运行完整的官方 Android', 'AppOS · A full, official Android inside an app on your phone');
+  renderFeatures(); renderGrid(); renderDetail(); Demo.relabel(); Flow.relabel();
+}
+$('#lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; localStorage.setItem('appos-lang', lang); applyLang(); });
+
+/* ---------------- nav + reveal + counters ---------------- */
+const nav = $('#nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 20), {passive:true});
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+$$('.reveal').forEach(el => io.observe(el));
+function countUp(el) {
+  const to = +el.dataset.count, suf = el.dataset.suffix || '';
+  if (reduce || to === 0) { el.textContent = to + suf; return; }
+  const t0 = performance.now(), dur = 1400;
+  (function f(t) { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e) + suf; if (k < 1) requestAnimationFrame(f); })(t0);
+}
+setTimeout(() => $$('[data-count]').forEach(countUp), 500);
+
+/* hero parallax */
+const phones = $('#phones');
+if (!reduce) addEventListener('mousemove', e => {
+  if (scrollY > innerHeight) return;
+  const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+  $$('.phone-img', phones).forEach(p => { const d = +p.dataset.depth; const base = p.classList.contains('p1') ? 'rotate(-7deg)' : ''; p.style.transform = `${base} translate(${x * d}px, ${y * d}px) rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`; });
+}, {passive:true});
+
+/* ---------------- particles ---------------- */
+function particles(canvas, opt) {
+  const ctx = canvas.getContext('2d'); let W, H, P = [], dpr = Math.min(2, devicePixelRatio || 1), mouse = {x:-9999, y:-9999}, raf, visible = true;
+  const colors = opt.colors;
+  function resize() {
+    const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+    canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(opt.max, W * H / opt.density));
+    while (P.length < n) P.push(spawn()); P.length = n;
+  }
+  function spawn(x, y, burst) {
+    const a = Math.random() * Math.PI * 2, s = burst ? 1.5 + Math.random() * 3 : .15 + Math.random() * .35;
+    return {x: x ?? Math.random() * W, y: y ?? Math.random() * H, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 1 + Math.random() * (opt.size || 2.4), c: colors[Math.random() * colors.length | 0], life: burst ? 1 : -1};
+  }
+  function step() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i];
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (opt.mouse && d2 < 16000) { const f = (16000 - d2) / 16000 * .6; p.vx += dx / Math.sqrt(d2 + 1) * f; p.vy += dy / Math.sqrt(d2 + 1) * f; }
+      p.vx *= .985; p.vy *= .985;
+      if (p.life < 0) { const sp = Math.hypot(p.vx, p.vy); if (sp < .12) { p.vx += (Math.random() - .5) * .05; p.vy += (Math.random() - .5) * .05; } }
+      p.x += p.vx; p.y += p.vy;
+      if (p.life >= 0) { p.life -= .012; if (p.life <= 0) { P.splice(i, 1); continue; } }
+      else { if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10; if (opt.rise) { p.y -= opt.rise; } }
+      ctx.globalAlpha = p.life >= 0 ? p.life : opt.alpha; ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    }
+    if (opt.links) {
+      ctx.lineWidth = 1;
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+        const a = P[i], b = P[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
+        if (d < opt.links * opt.links) { ctx.globalAlpha = (1 - Math.sqrt(d) / opt.links) * .35; ctx.strokeStyle = a.c; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+      if (opt.mouse && mouse.x > -999) for (const a of P) { const dx = a.x - mouse.x, dy = a.y - mouse.y, d = Math.hypot(dx, dy); if (d < 170) { ctx.globalAlpha = (1 - d / 170) * .5; ctx.strokeStyle = '#2B57C9'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); } }
+    }
+    ctx.globalAlpha = 1;
+    if (visible && !reduce) raf = requestAnimationFrame(step);
+  }
+  resize(); addEventListener('resize', resize);
+  const host = opt.host || canvas;
+  if (opt.mouse) {
+    host.addEventListener('mousemove', e => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    host.addEventListener('mouseleave', () => mouse.x = mouse.y = -9999);
+    host.addEventListener('click', e => { if (e.target.closest('a,button')) return; const r = canvas.getBoundingClientRect(); for (let k = 0; k < 26; k++) P.push(spawn(e.clientX - r.left, e.clientY - r.top, true)); });
+  }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; cancelAnimationFrame(raf); if (visible) step(); }).observe(canvas);
+  step();
+  return { burst(x, y, n = 30, c) { for (let k = 0; k < n; k++) { const p = spawn(x, y, true); if (c) p.c = c; P.push(p); } if (reduce) step(); } };
+}
+particles($('#particles'), {colors:['#2B57C9','#5B7FE0','#7B5CF0','#16A3C7','#9DB3F0'], density:9000, max:150, alpha:.55, links:130, mouse:true, host:$('.hero')});
+const vParticles = particles($('#verify-particles'), {colors:['#2FA463','#8FD3A8','#2B57C9','#F0B45A'], density:16000, max:70, alpha:.35, links:0, size:2, rise:.15});
+particles($('#final-particles'), {colors:['#ffffff','#C9D6FF','#A9F0FF'], density:9000, max:80, alpha:.35, links:110});
+
+/* ---------------- catalog data ---------------- */
+const REL = {21:'5.0',22:'5.1',23:'6.0',24:'7.0',25:'7.1',26:'8.0',27:'8.1',28:'9',29:'10',30:'11',31:'12',32:'12L',33:'13',34:'14',35:'15',36:'16',37:'17'};
+const IMAGES = [[37,6,865756849,'arm64-v8a-37.0_r06.zip'],[36,2,810736863,'arm64-v8a-36_r02.zip'],[35,2,769099654,'arm64-v8a-35_r02.zip'],[34,4,705115396,'arm64-v8a-34_r04.zip'],[33,2,672331372,'arm64-v8a-33_r02.zip'],[32,2,643262633,'arm64-v8a-32_r02.zip'],[31,4,635481190,'arm64-v8a-31_r03.zip'],[30,2,548363615,'arm64-v8a-30_r02.zip'],[29,8,498049256,'arm64-v8a-29_r08.zip'],[28,2,426760297,'arm64-v8a-28_r02.zip'],[27,2,332173536,'arm64-v8a-27_r02.zip'],[26,2,330014927,'arm64-v8a-26_r02.zip'],[25,2,308416103,'arm64-v8a-25_r02.zip'],[24,9,305854153,'arm64-v8a-24_r09.zip'],[23,7,253807785,'arm64-v8a-23_r07.zip'],[22,2,219124634,'arm64-v8a-22_r02.zip'],[21,4,211426314,'arm64-v8a-21_r04.zip']]
+  .map(([api, rev, size, zip]) => ({api, rev, size, zip, rel: REL[api], id: `aosp${api}-arm64-r${String(rev).padStart(2,'0')}`, status: 'untested', reports: 0, issue: null, verifiedOn: null}));
+const byApi = Object.fromEntries(IMAGES.map(i => [i.api, i]));
+Object.assign(byApi[34], {status: 'verified', verifiedOn: ['Pixel 5 · Android 14', 'Pixel 7 · Android 17']});
+const mb = b => Math.round(b / 1048576) + ' MB';
+let selApi = 35;
+
+/* ---------------- features ---------------- */
+const FEATS = [
+  ['#E6ECFF','#2B57C9','<path d="M4 6h16M4 12h16M4 18h10"/>','镜像库','Image library','Android 5–17 官方 arm64 镜像，三档适配状态一目了然。','Official arm64 images for Android 5–17 with clear adaptation status.'],
+  ['#DDF2E4','#1C6B3C','<path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/>','官方下载 / 导入','Download or import','只从 dl.google.com 下载，或导入你已有的官方 zip，按校验和核对。','Only from dl.google.com, or your own official ZIP, checked against checksums.'],
+  ['#EFE9FF','#7B5CF0','<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/>','多版本共存','Multiple versions','每个 Android 版本数据分开保存，解包中断也不会弄坏已装系统。','Each version keeps its own data; an interrupted unpack never breaks an installed one.'],
+  ['#FFE9C7','#7A4A00','<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/>','开机全程可见','Visible boot','四段开机进度 + 控制台日志；卡住会主动询问，不会无声挂起。','Four boot stages plus the console log; stalls are surfaced, never silent.'],
+  ['#E0F5FA','#16A3C7','<path d="M8 13V5a2 2 0 0 1 4 0v6m0-1a2 2 0 0 1 4 0v2m0-1a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-1a7 7 0 0 1-5-2l-3.5-3.5a2 2 0 0 1 3-2.6L8 13"/>','触控 · 音频 · 旋转','Touch · audio · rotation','多点触控、跟随音频焦点的声音输出、自动旋转。','Multi-touch, audio that follows host focus, auto-rotation.'],
+  ['#FCE8E6','#B3261E','<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>','剪贴板 · 文件 · 电量','Clipboard · files · battery','双向剪贴板、/sdcard、文件导入导出、电量同步。','Two-way clipboard, /sdcard, file import/export, battery state.'],
+  ['#E6ECFF','#1D3F99','<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>','装应用 · adb','Apps · adb','内置最小 adb 客户端装 APK；开发者模式可为你的工具开放 adb。','A built-in adb client installs APKs; developer mode opens adb to your tools.'],
+  ['#DDF2E4','#1C6B3C','<path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/>','联网可选且隔离','Opt-in networking','客户机不持有宿主 socket，经中继与默认关闭的出站闸门联网。','The guest holds no host socket; traffic goes through a relay and an outbound gate that is off by default.'],
+];
+function renderFeatures() {
+  $('#feats').innerHTML = FEATS.map(([bg, fg, ic, zt, et, zd, ed]) => `<div class="card feat reveal in"><div class="ic" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></div><h3>${T(zt, et)}</h3><p>${T(zd, ed)}</p></div>`).join('');
+}
+
+/* ---------------- verify grid ---------------- */
+function chip(s) { return s === 'verified' ? `<span class="chip ok">${T('已验证','Verified')}</span>` : s === 'adapting' ? `<span class="chip wip">${T('适配中','Adapting')}</span>` : `<span class="chip un">${T('未验证','Unverified')}</span>`; }
+function renderGrid() {
+  const ok = IMAGES.filter(i => i.status === 'verified').length, wip = IMAGES.filter(i => i.status === 'adapting').length, n = IMAGES.length;
+  $('#vn-ok').textContent = ok; $('#vn-wip').textContent = wip; $('#vn-un').textContent = n - ok - wip;
+  const rep = IMAGES.reduce((a, i) => a + i.reports, 0);
+  $('#vn-rep').hidden = !rep; $('#vn-reports').textContent = rep;
+  $('#vbar-ok').dataset.w = (ok / n * 100) + '%'; $('#vbar-wip').dataset.l = (ok / n * 100) + '%'; $('#vbar-wip').dataset.w = (wip / n * 100) + '%';
+  $('#vgrid').innerHTML = IMAGES.map(i => `<button class="vt ${i.status === 'verified' ? 'ok' : i.status === 'adapting' ? 'wip' : ''} ${i.api === selApi ? 'sel' : ''}" data-api="${i.api}" type="button">
+    ${i.reports ? `<span class="cnt">${i.reports}</span>` : ''}<div class="num">${i.rel}</div><div class="api">API ${i.api}</div>${chip(i.status)}</button>`).join('');
+}
+const barIo = new IntersectionObserver(es => { if (es[0].isIntersecting) { const a = $('#vbar-ok'), b = $('#vbar-wip'); a.style.width = a.dataset.w; b.style.left = b.dataset.l; b.style.width = b.dataset.w; } }, {threshold:.5});
+barIo.observe($('.vbar'));
+$('#vgrid').addEventListener('click', e => {
+  const t = e.target.closest('.vt'); if (!t) return;
+  selApi = +t.dataset.api; renderGrid(); renderDetail();
+  const r = t.getBoundingClientRect(), c = $('#verify-particles').getBoundingClientRect();
+  vParticles.burst(r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, 34, byApi[selApi].status === 'verified' ? '#2FA463' : '#2B57C9');
+  $('#vdetail').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'nearest'});
+});
+function issueUrl(i) {
+  const q = new URLSearchParams({template: 'adaptation.yml', title: `[Adaptation] Android ${i.rel} (${i.id})`, version: APP_VERSION, image: `${i.id} · API ${i.api}`});
+  return `${REPO}/issues/new?${q}`;
+}
+function searchUrl(i) { return `${REPO}/issues?q=${encodeURIComponent(`is:issue label:adaptation ${i.id}`)}`; }
+function renderDetail() {
+  const i = byApi[selApi]; if (!i) return;
+  const low = i.api < 34;
+  const head = `<h3>Android ${i.rel} ${chip(i.status)}</h3><div class="sub mono">${i.id} · API ${i.api} · ${mb(i.size)} · <a href="https://dl.google.com/android/repository/sys-img/android/${i.zip}" rel="noopener">${i.zip}</a></div>`;
+  let left;
+  if (i.status === 'verified') {
+    left = `${head}<p style="margin:0 0 16px;font-size:15px">${T('这是目前唯一通过全量回归的版本，验证机型：','The only version that passes the full regression so far, verified on: ')}<b>${i.verifiedOn.join(T('、', ', '))}</b>${T('。', '. ')}${T('你可以帮我们在<b>更多机型</b>上确认它，或者挑一个未验证版本开始。','Help confirm it on <b>more phones</b>, or pick an Unverified version to start.')}</p>
+      <ol class="vsteps"><li>${T('在你的机型上装 AppOS，跑一遍 Android 14','Run Android 14 on your phone with AppOS')}<small>${T('开机、装应用、联网、文件导入导出','boot, install apps, networking, file import/export')}</small></li><li>${T('遇到问题时导出诊断信息，检查后附到 issue','On problems, export diagnostics, review them, attach to an issue')}</li></ol>
+      <div class="vbtns"><a class="btn btn-primary" href="${REPO}/issues/new?template=bug_report.yml" target="_blank" rel="noopener">${T('报告问题','Report a problem')}</a><a class="btn btn-ghost" href="https://github.com/jacksonlin-labs/AppOS/discussions" target="_blank" rel="noopener">${T('分享你的机型体验','Share your device experience')}</a></div>`;
+  } else {
+    left = `${head}<ol class="vsteps">
+      <li>${T(`装上 AppOS ${APP_VERSION}，在镜像库里下载 Android ${i.rel}`, `Install AppOS ${APP_VERSION} and download Android ${i.rel} from the library`)}<small>${T('或导入你已有的官方 zip：','or import your official ZIP: ')}<code>${i.zip}</code></small></li>
+      <li>${T('启动它，看看停在哪里','Start it and see where it stops')}<small>${T('能否解包？卡在「内核与 init」「系统服务」还是能进桌面？','Does it unpack? Stuck at kernel & init, system services — or does it reach the desktop?')}</small></li>
+      <li>${T('提交运行报告','Submit a run report')}<small>${T('在 App 里点「参与适配 → 提交运行报告」最省事；也可以用下面的按钮手动填写。','Easiest from the app: Help adapt → Submit a run report. Or use the button below.')}</small></li>
+      ${low ? `<li>${T('注意：Android 14 以下不装客户机代理','Note: below Android 14 the guest agent is not installed')}<small>${T('联网、双向剪贴板、文件导入导出在这些版本上暂不可用，报告开机情况即可。','Networking, clipboard and file transfer are unavailable there for now — report how it boots.')}</small></li>` : ''}
+    </ol>
+    <div class="vbtns"><a class="btn btn-green" href="${issueUrl(i)}" target="_blank" rel="noopener">${T('提交运行报告','Submit a run report')}</a><a class="btn btn-ghost" href="${searchUrl(i)}" target="_blank" rel="noopener">${T('看已有报告','See existing reports')}${i.reports ? ` (${i.reports})` : ''}</a><a class="btn btn-ghost" href="${i.issue || 'https://github.com/jacksonlin-labs/AppOS/blob/main/docs/adaptation.md'}" target="_blank" rel="noopener">${i.issue ? T('追踪 issue','Tracking issue') : T('认领适配','Claim it')}</a></div>`;
+  }
+  const right = `<div class="form-prev"><div class="ttl">${T('报告里只有这 5 个字段','A REPORT CARRIES ONLY THESE 5 FIELDS')}</div>
+    <div class="ff"><span>${T('AppOS 版本','AppOS version')}</span><b>${APP_VERSION}</b></div>
+    <div class="ff"><span>${T('镜像 id 与 API','Image id and API')}</span><b>${i.id} · API ${i.api}</b></div>
+    <div class="ff blank"><span>${T('卡住阶段与原因码','Stage and reason code')}</span><b>${T('由 App 填写','filled in by the app')}</b></div>
+    <div class="ff blank"><span>${T('手机型号','Phone model')}</span><b>${T('例如 Pixel 7','e.g. Pixel 7')}</b></div>
+    <div class="ff blank"><span>${T('手机系统','Phone OS')}</span><b>${T('例如 Android 17','e.g. Android 17')}</b></div>
+    <p>${T('不含账户、文件或退出码等信息；诊断 zip 不会自动上传，要不要附由你决定。','No account, file or exit-code data; the diagnostics ZIP is never uploaded — attaching it is your call.')}</p></div>`;
+  $('#vdetail').innerHTML = `<div>${left}</div>${right}`;
+}
+
+/* live status + reports (graceful: keeps the embedded data on any failure) */
+function fetchT(url, ms = 6000) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return fetch(url, {signal: c.signal}); }
+fetchT('https://raw.githubusercontent.com/jacksonlin-labs/AppOS/main/loader/app/catalog/status.json').then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || !j.entries) return;
+  for (const [id, e] of Object.entries(j.entries)) { const i = IMAGES.find(x => x.id === id); if (i && ['verified','adapting','untested'].includes(e.status)) { i.status = e.status; i.issue = e.issue || null; if (e.verifiedOn) i.verifiedOn = e.verifiedOn; } }
+  renderGrid(); renderDetail(); Demo.refresh();
+}).catch(() => {});
+fetchT('https://api.github.com/search/issues?per_page=100&q=' + encodeURIComponent('repo:jacksonlin-labs/AppOS label:adaptation is:issue')).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || !j.items) return;
+  for (const it of j.items) { const m = /aosp(\d+)-arm64-r\d+/.exec(it.title + ' ' + (it.body || '')); if (m && byApi[+m[1]]) byApi[+m[1]].reports++; }
+  renderGrid(); renderDetail();
+}).catch(() => {});
+fetchT('https://api.github.com/repos/jacksonlin-labs/AppOS').then(r => r.ok ? r.json() : null).then(j => {
+  if (j && j.stargazers_count > 0) { const s = $('#stars'); s.textContent = '★ ' + j.stargazers_count; s.hidden = false; }
+}).catch(() => {});
+
+/* copy buttons */
+$$('[data-copy]').forEach(b => b.addEventListener('click', () => { navigator.clipboard?.writeText($('#' + b.dataset.copy).textContent); const o = b.textContent; b.textContent = T('已复制','Copied'); setTimeout(() => b.textContent = o, 1400); }));
+
+/* ---------------- syscall flow ---------------- */
+const Flow = (() => {
+  const SC = {
+    getpid: {route: ['w1','w3'], nodes: ['n1','n3','n4'], zh: '最简单的一类：shim 在客户机进程自己的地址空间里就能回答（进程身份是 AppOS 虚拟出来的），改写寄存器后 sigreturn，全程不出进程。', en: 'The simplest kind: the shim answers inside the guest process itself (process identity is virtualised by AppOS), rewrites the registers and sigreturns — it never leaves the process.'},
+    openat: {route: ['w1','w3'], nodes: ['n1','n3','n4'], zh: '路径先经过 shim 的「路径视图」翻译：客户机看到的 /system、/apex 实际指向 App 数据目录里解包好的只读 store，按进程的挂载命名空间解析，然后用宿主真实文件描述符就地打开。', en: 'The path goes through the shim\'s path view: the /system and /apex the guest sees map to the unpacked read-only store in the app\'s data, resolved per mount namespace, then opened in place with a real host fd.'},
+    binder: {route: ['w1','w4'], nodes: ['n1','n3','n5'], zh: '宿主不让 App 碰 /dev/binder。客户机的 Binder ioctl 经 SEQPACKET 套接字送到 Rust 写的净室 Binder 驱动状态机：事务、引用计数、死亡通知、冻结都在这里模拟，再把结果写回客户机。', en: 'Apps may not touch /dev/binder. The guest\'s Binder ioctl travels over a SEQPACKET socket to a clean-room Binder driver written in Rust — transactions, references, death notices and freezing are emulated there, and the result is written back.'},
+    connect: {route: ['w1','w9'], nodes: ['n1','n3','n6'], zh: '客户机从不持有宿主网络 socket。它的 socket 是一个「替身」：发往客户机内部的连接在本地端口表里解决；发往外部的连接交给服务进程里的中继，并且要经过默认关闭的出站闸门——设置里打开「客户机联网」才放行。', en: 'The guest never holds a host network socket. Its socket is a stand-in: guest-internal connections resolve in a local port table; outside connections go to a relay in the service process, behind an outbound gate that stays closed until you turn on Guest networking.'}
+  };
+  let cur = 'getpid', anim;
+  const pkt = $('#pkt'), glow = $('#pkt-glow');
+  function set(name) {
+    cur = name; const s = SC[name];
+    $$('.sysbtn').forEach(b => b.classList.toggle('on', b.dataset.sc === name));
+    $$('#flow .wire').forEach(w => w.classList.toggle('lit', s.route.includes(w.id)));
+    $$('#flow .node').forEach(n => n.classList.toggle('lit', s.nodes.includes(n.id)));
+    $('#fx-badge').textContent = $(`.sysbtn[data-sc="${name}"]`).textContent;
+    $('#fx-text').textContent = T(s.zh, s.en);
+    run(s.route);
+  }
+  function run(route) {
+    cancelAnimationFrame(anim);
+    const fw = route.map(id => [$('#' + id), false]), legs = fw.concat(fw.slice().reverse().map(([p]) => [p, true]));
+    const lens = legs.map(([p]) => p.getTotalLength()), total = lens.reduce((a, b) => a + b, 0), half = total / 2;
+    const dur = total * 2.6, pause = 450; let t0 = null;
+    pkt.setAttribute('opacity', 1); glow.setAttribute('opacity', .18);
+    (function f(t) {
+      if (t0 === null) t0 = t;
+      const cyc = (t - t0) % (dur + pause * 2);
+      // forward, pause at the handler, back
+      let d = cyc < dur / 2 ? cyc / dur * total : cyc < dur / 2 + pause ? half : cyc < dur + pause ? (cyc - pause) / dur * total : total;
+      if (reduce) d = half;
+      let k = 0; while (k < legs.length - 1 && d > lens[k]) { d -= lens[k]; k++; }
+      const [p, rev] = legs[k], L = lens[k], pt = p.getPointAtLength(rev ? L - Math.min(d, L) : Math.min(d, L));
+      pkt.setAttribute('cx', pt.x); pkt.setAttribute('cy', pt.y); glow.setAttribute('cx', pt.x); glow.setAttribute('cy', pt.y);
+      pkt.setAttribute('fill', k >= fw.length ? '#1C6B3C' : '#2B57C9'); glow.setAttribute('fill', k >= fw.length ? '#1C6B3C' : '#2B57C9');
+      if (!reduce) anim = requestAnimationFrame(f);
+    })(performance.now());
+  }
+  $('#flow-btns').addEventListener('click', e => { const b = e.target.closest('.sysbtn'); if (b) set(b.dataset.sc); });
+  return { init: () => set('getpid'), relabel: () => set(cur) };
+})();
+
+/* ---------------- demo phone ---------------- */
+const Demo = (() => {
+  const S = { installed: {}, licensed: false, running: null, busy: false, step: 0 };
+  const LIST = [34, 37, 36, 35, 33];
+  const views = ['home','boot','guest','gapp'];
+  let timers = [], sys = 0, bnd = 0, proc = 0, bootStart = 0;
+  const later = (fn, ms) => { const id = setTimeout(fn, reduce ? Math.min(ms, 60) : ms); timers.push(id); return id; };
+  const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+  function show(v) { views.forEach(x => $('#v-' + x).classList.toggle('hidden', x !== v)); $('#sb').classList.toggle('dark', v === 'guest'); }
+  function step(n) { S.step = n; $$('.step').forEach(s => { const k = +s.dataset.s; s.classList.toggle('act', k === n); s.classList.toggle('done', k < n); }); }
+  let lastUnder = null;
+  function under(zh, en) { lastUnder = [zh, en]; $('#under-msg').innerHTML = en === undefined ? zh : T(zh, en); }
+  function toast(zh, en) { const t = $('#toast'); t.textContent = en === undefined ? zh : T(zh, en); t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+  function scrim(on) { $('#scrim').classList.toggle('on', on); }
+  function cls(i) { return i.status === 'verified' ? 'ok' : i.status === 'adapting' ? 'wip' : 'un'; }
+  function renderHome() {
+    const ins = Object.keys(S.installed).map(Number).sort((a, b) => b === 34 ? 1 : a === 34 ? -1 : b - a);
+    let mine = '';
+    if (!ins.length) mine = `<div class="empty">${T('还没有系统<br>从下面选一个官方镜像开始','No system yet<br>Pick an official image below')}</div>`;
+    for (const api of ins) {
+      const i = byApi[api], st = S.installed[api];
+      let body;
+      if (st.state === 'dl') body = `<div class="prog"><i style="width:${st.p}%"></i></div><div class="prog-txt"><span>${st.label}</span><span>${Math.round(st.p)}%</span></div>`;
+      else if (S.running === api) body = `<button class="bigbtn" data-act="back">${T('回到系统','Back to system')}</button>`;
+      else body = `<button class="bigbtn ${S.step === 2 && api === 34 || (api !== 34 && S.hintStart === api) ? 'hint' : ''}" data-act="start" data-api="${api}" ${S.running ? 'disabled' : ''}>${S.running ? T('先关机才能启动','Shut down first') : T('启动','Start')}</button>`;
+      const sub = st.state === 'dl' ? T('正在安装','Installing') : S.running === api ? `<span class="sys-sub run">● ${T('运行中','Running')}</span>` : `${T('已安装','Installed')} · ${mb(i.size)}`;
+      mine += `<div class="sys"><div class="sys-top"><div class="tile ${cls(i)}">${i.rel}</div><div><div class="sys-name"><span class="nw">Android ${i.rel}</span> ${chip(i.status)}</div><div class="sys-sub">${sub}</div></div></div>${body}</div>`;
+    }
+    $('#mine').innerHTML = mine;
+    $('#avail').innerHTML = LIST.map(api => {
+      const i = byApi[api], st = S.installed[api];
+      const btn = st ? `<button class="mini done" disabled>${st.state === 'dl' ? T('安装中','Installing') : T('已下载','Downloaded')}</button>` : `<button class="mini ${api === 34 && S.step === 0 ? 'hint' : ''}" data-act="dl" data-api="${api}" ${S.busy || S.running ? 'disabled' : ''}>${T('下载','Download')}</button>`;
+      return `<div class="row"><div class="tile ${cls(i)}">${i.rel}</div><div class="meta"><b><span class="nw">Android ${i.rel}</span> ${chip(i.status)}</b><small>API ${i.api} · ${mb(i.size)}${api === 34 ? ' · ' + T('推荐','Recommended') : ''}</small></div>${btn}</div>`;
+    }).join('');
+  }
+  function openLicense(api) {
+    const i = byApi[api];
+    $('#lic-title').textContent = T(`下载 Android ${i.rel} 之前，请先阅读镜像许可`, `Before downloading Android ${i.rel}, read the image license`);
+    $('#lic-src').textContent = `dl.google.com/…/${i.zip}`; $('#lic-size').textContent = mb(i.size);
+    $('#lic-yes').dataset.api = api; scrim(true); $('#sheet').classList.add('on');
+    step(1); under('镜像是 Google 的软件，按 Android SDK License 发布。AppOS 不替你同意，也不分发它——这一步完全由你决定。', 'The image is Google\'s software under the Android SDK License. AppOS neither agrees for you nor distributes it — this step is yours.');
+  }
+  function closeSheet() { $('#sheet').classList.remove('on'); scrim(false); }
+  function download(api) {
+    const i = byApi[api]; S.busy = true; S.installed[api] = {state: 'dl', p: 0, label: ''}; step(2);
+    under(`GET https://dl.google.com/android/repository/sys-img/android/<b>${i.zip}</b><br>${T('支持断点续传；完成后按目录里的 size + sha1 校验，再由设备端解包器写进内容寻址 store，最后原子切换 store.current。', 'Resumable; then checked against the catalog\'s size + sha1, unpacked on the device into a content-addressed store and switched in atomically via store.current.')}`);
+    const total = i.size; let p = 0;
+    const tick = () => {
+      p += 2.2 + Math.random() * 2.6; const st = S.installed[api]; if (!st) return;
+      if (p < 70) st.label = `${T('下载','Downloading')} ${mb(total * p / 70)} / ${mb(total)}`;
+      else if (p < 80) st.label = T('校验 sha1 / sha256','Verifying sha1 / sha256');
+      else st.label = T('解包 system / vendor / APEX','Unpacking system / vendor / APEX');
+      st.p = Math.min(100, p); renderHome();
+      if (p < 100) { later(tick, 90); return; }
+      st.state = 'ok'; S.busy = false; toast(T(`Android ${i.rel} 已装好`, `Android ${i.rel} is ready`));
+      if (api === 34) { step(2); under('装好了。点「启动」，壳 App 会 fork + exec 固定地址的 loader，loader 拉起用户态内核服务、装上 seccomp 过滤器，然后加载客户机的 init。', 'Installed. Tap “Start”: the shell app fork+execs the fixed-address loader, which starts the user-space kernel service, installs the seccomp filter and loads the guest\'s init.'); }
+      else { S.hintStart = api; under(`Android ${i.rel} 是「未验证」版本。启动它会先提醒你——来看看会发生什么。`, `Android ${i.rel} is Unverified. Starting it shows a warning first — let's see what happens.`); }
+      renderHome();
+    };
+    renderHome(); later(tick, 300);
+  }
+  const STAGES = [['加载系统镜像','Loading system image','映射 system / vendor，检查镜像版本','Mapping system / vendor and checking image version'],['启动内核与 init','Starting kernel and init','用户态内核接管系统调用','Userspace kernel takes over system calls'],['启动系统服务','Starting system services','system_server、SurfaceFlinger 等','system_server, SurfaceFlinger, etc.'],['进入桌面','Entering desktop','第一次开机较慢，约 1–2 分钟','The first boot is slower, about 1–2 minutes']];
+  const LOGS = [
+    ['', 'appos: loader @0x5a00000000, ukernel service up, seccomp filter armed'],
+    ['', 'init: init first stage done by AppOS (bootconfig, selinuxfs)'],
+    ['', 'init: Loading SELinux policy'],
+    ['', 'apexd: Activating APEX packages (dir-mapped, no loop/dm)'],
+    ['', 'init: starting service \'servicemanager\'...'],
+    ['g', 'binder: context manager registered (clean-room driver)'],
+    ['', 'init: starting service \'zygote\'... (unshare + mount ns)'],
+    ['', 'netd: bpf.progs_loaded=1 (ukernel bpf stub)'],
+    ['', 'Zygote: Preloading classes...'],
+    ['', 'SystemServer: Entered the Android system server!'],
+    ['', 'SurfaceFlinger: gfxstream renderControl connected (goldfish_pipe)'],
+    ['', 'ActivityManager: Start proc com.android.systemui'],
+    ['', 'ActivityManager: Start proc com.android.launcher3'],
+    ['g', 'BootReceiver: sys.boot_completed=1'],
+  ];
+  const FAIL_LOGS = [
+    ['', 'SystemServer: Entered the Android system server!'],
+    ['w', 'appos: [demo] a call this version needs is not emulated yet'],
+    ['e', 'SystemServer: *** FATAL EXCEPTION IN SYSTEM PROCESS: main'],
+    ['w', 'init: Service \'zygote\' (pid 1712) exited with status 1, restarting'],
+    ['e', 'init: zygote restarted 3 times before boot completed'],
+  ];
+  function consoleLine(k, txt) { const c = $('#console'); const d = document.createElement('div'); if (k) d.className = k; d.textContent = txt; c.appendChild(d); while (c.children.length > 12) c.firstChild.remove(); }
+  function setStage(n, fail) {
+    $$('.stage').forEach((s, k) => { s.classList.toggle('done', k < n); s.classList.toggle('act', k === n && !fail); s.classList.toggle('fail', k === n && !!fail); });
+    $('#b-prog').style.width = Math.min(100, (n + (fail ? .5 : 0)) / 4 * 100) + '%';
+  }
+  function bootUi(api) {
+    const i = byApi[api];
+    $('#b-tile').className = 'tile ' + cls(i); $('#b-tile').textContent = i.rel;
+    $('#b-title').textContent = T(`正在开机 Android ${i.rel}`, `Booting Android ${i.rel}`);
+    $$('.stage').forEach(s => s.remove());
+    $('#stages').insertAdjacentHTML('beforeend', STAGES.map(s => `<div class="stage"><span class="dot"></span><div><b>${T(s[0], s[1])}</b><small>${T(s[2], s[3])}</small></div></div>`).join(''));
+    $('#console').innerHTML = '';
+  }
+  function counters(on) { $('#counters').hidden = !on; }
+  function bumpCounters() { $('#c-sys').textContent = sys.toLocaleString(); $('#c-bnd').textContent = bnd.toLocaleString(); $('#c-proc').textContent = proc; }
+  function boot(api) {
+    const i = byApi[api], ok = i.status === 'verified';
+    S.busy = true; step(3); show('boot'); bootUi(api); setStage(0); bootStart = Date.now(); sys = 0; bnd = 0; proc = 1; counters(true);
+    under('每个客户机进程的 <code>svc</code> 都会触发 SIGSYS。简单的调用由 shim 就地应答，Binder、挂载、设备、网络交给 Rust 写的用户态内核服务。', 'Every <code>svc</code> in a guest process raises SIGSYS. Simple calls are answered by the shim in place; Binder, mounts, devices and networking go to the Rust user-space kernel service.');
+    const timeTick = () => { const s = Math.round((Date.now() - bootStart) / 1000 * 6); $('#b-time').textContent = T(`已用 ${s} 秒（演示加速）`, `${s}s elapsed (sped up)`); sys += 3000 + (Math.random() * 9000 | 0); bnd += 40 + (Math.random() * 260 | 0); proc = Math.min(proc + (Math.random() < .5 ? 1 : 0), 96); bumpCounters(); if (S.busy) later(timeTick, 160); };
+    timeTick();
+    const logs = ok ? LOGS : LOGS.slice(0, 10).concat(FAIL_LOGS);
+    let li = 0;
+    const stageAt = ok ? {2: 1, 6: 2, 13: 3} : {2: 1, 6: 2};
+    const next = () => {
+      if (li >= logs.length) { return ok ? finishBoot(api) : failBoot(api); }
+      consoleLine(logs[li][0], logs[li][1]);
+      if (stageAt[li] !== undefined) setStage(stageAt[li]);
+      if (li === 6) under('zygote 用 unshare 进新的挂载命名空间；AppOS 在用户态维护每个进程的挂载表，让 APEX 与 /system 看起来和真机一样。', 'zygote unshares into a new mount namespace; AppOS keeps a per-process mount table in user space so APEX and /system look exactly like on a real device.');
+      if (li === 10) under('SurfaceFlinger 通过模拟的 goldfish_pipe 把 GLES 指令流发出来，App 进程里的 gfxstream 后端解码后画到 Surface 上。', 'SurfaceFlinger streams GLES commands through the emulated goldfish_pipe; the gfxstream backend in the app process decodes them onto the Surface.');
+      li++; later(next, ok ? 420 : 520);
+    };
+    later(next, 400);
+  }
+  function finishBoot(api) {
+    setStage(4); S.busy = false; S.running = api;
+    later(() => { show('guest'); step(4); counters(false); $('#fab').classList.add('hint');
+      under('这就是未修改的 Android 14。点图标、点导航键，或点右上角的悬浮按钮打开 AppOS 面板。', 'This is unmodified Android 14. Tap icons, the nav keys, or the floating button (top right) for the AppOS panel.'); }, 500);
+  }
+  function failBoot(api) {
+    const i = byApi[api]; S.busy = false; setStage(2, true); counters(false);
+    later(() => {
+      dialog(`<h5>${T('这个版本还在适配中','This version is still being adapted')}</h5><p>${T(`Android ${i.rel} 在「启动系统服务」这一步反复重启，未能完成开机。这不是你操作的问题，你的手机和其他系统都没有受影响。`, `Android ${i.rel} kept restarting during “Starting system services” and could not finish booting. This is not caused by your actions; your phone and other systems are unaffected.`)}</p>
+        <div class="err">${T('阶段','Stage')}: ${T('启动系统服务','Starting system services')}<br>${T('原因','Reason')}: ${T('系统服务反复重启，未能完成开机','System services kept restarting before boot completed')}<br>${T('镜像','Image')}: ${i.id}</div>
+        <div class="two"><button id="dlg-home">${T('返回主界面','Back to home')}</button><button class="solid hint" id="dlg-help">${T('参与适配','Help adapt')}</button></div>`);
+      $('#dlg-home').onclick = () => { closeDialog(); S.running = null; show('home'); renderHome(); };
+      $('#dlg-help').onclick = () => { closeDialog(); S.running = null; show('home'); renderHome(); selApi = api; renderGrid(); renderDetail(); $('#verify').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); setTimeout(() => { const t = $(`.vt[data-api="${api}"]`); if (t) { const r = t.getBoundingClientRect(), c = $('#verify-particles').getBoundingClientRect(); vParticles.burst(r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, 50); } }, 900); };
+      under('真实 App 里，异常弹窗会给出阶段与原因码，并带你到「参与适配」：先核对 5 个字段，再打开预填好的 GitHub 报告。点「参与适配」试试——它会带你到本页的镜像验证区。', 'In the real app the error dialog shows the stage and reason code and leads to Help adapt: you check five fields, then a pre-filled GitHub report opens. Tap “Help adapt” — it takes you to this page\'s verification section.');
+    }, 700);
+  }
+  function dialog(html) { $('#dlg').innerHTML = html; scrim(true); $('#dlg').classList.add('on'); }
+  function closeDialog() { $('#dlg').classList.remove('on'); scrim(false); }
+  function warn(api) {
+    const i = byApi[api];
+    dialog(`<h5>${T(`启动未验证的 Android ${i.rel}？`, `Start Unverified Android ${i.rel}?`)}</h5><p>${T('这个版本还没有通过 AppOS 的适配验证，可能无法开机、开机卡住或意外退出。各版本数据分开保存，不会影响其他版本。', 'This version has not passed AppOS adaptation yet: it may fail to boot, hang or exit unexpectedly. Each version\'s data is separate, so others are unaffected.')}</p>
+      <div class="two"><button id="dlg-cancel">${T('取消','Cancel')}</button><button class="solid" id="dlg-go">${T('仍然启动','Start anyway')}</button></div>`);
+    $('#dlg-cancel').onclick = closeDialog;
+    $('#dlg-go').onclick = () => { closeDialog(); boot(api); };
+  }
+  function guestApp(name) {
+    const i = byApi[S.running];
+    const apps = {
+      settings: [T('关于手机','About phone'), [[T('Android 版本','Android version'), i.rel], [T('型号','Model'), 'sdk_gphone64_arm64'], [T('说明','Note'), T('镜像与官方模拟器完全相同','Identical to the official emulator image')]]],
+      files: [T('文件','Files'), [['/sdcard/Download', T('悬浮面板「导入文件」放进来的文件在这里','Files from the panel’s Import file land here')], ['/sdcard/DCIM', T('共享存储经 FUSE 握手提供','Shared storage via a FUSE handshake')]]],
+      chrome: ['WebView', [[T('联网','Network'), T('经宿主中继；出站闸门默认关闭','Via the host relay; the outbound gate is off by default')], ['DNS 10.0.2.3', T('由宿主系统解析器代答','Answered by the host resolver')]]],
+      apk: ['API Demos', [[T('多点触控','Multi-touch'), T('evdev 多点触控事件','emulated evdev multitouch')], [T('音频','Audio'), T('客户机 ALSA → 宿主 AudioTrack','guest ALSA → host AudioTrack')], [T('旋转','Rotation'), T('传感器桥，客户机自己旋转画面','sensor bridge; the guest rotates itself')]]],
+    };
+    const a = apps[name] || [name === 'gallery' ? 'Gallery' : name, [[T('这是一个演示','This is a demo'), T('真实客户机里，所有系统应用都能打开','In a real guest every system app opens')]]];
+    $('#ga-title').textContent = a[0];
+    $('#ga-body').innerHTML = a[1].map(([k, v]) => `<div class="gitem"><b>${k}</b><small>${v}</small></div>`).join('');
+    show('gapp');
+  }
+  function openPanel() {
+    const i = byApi[S.running]; $('#fab').classList.remove('hint');
+    $('#pn-tile').textContent = i.rel; $('#pn-title').textContent = `Android ${i.rel} · ${T('运行中','Running')}`; $('#pn-sub').textContent = T('已运行 不到 1 分钟','Running for under a minute');
+    $('#pn-note').textContent = T(`回到主界面后，Android ${i.rel} 继续在后台运行，可从通知栏随时回来。要换别的 Android 版本，先关机。`, `Back on the home screen, Android ${i.rel} keeps running in the background; return any time from the notification. Shut it down to switch versions.`);
+    scrim(true); $('#panel').classList.add('on');
+    under('悬浮面板属于壳 App，不在客户机里。装应用走内置的最小 adb 客户端，文件与剪贴板走服务进程和 App 之间的控制通道。', 'The floating panel belongs to the shell app, not the guest. Installing apps uses the built-in minimal adb client; files and clipboard use the control channel between the service and the app.');
+  }
+  function closePanel() { $('#panel').classList.remove('on'); scrim(false); }
+  function reset() {
+    clearAll(); Object.assign(S, {installed: {}, licensed: false, running: null, busy: false, hintStart: null});
+    closeSheet(); closeDialog(); closePanel(); counters(false); show('home'); step(0); renderHome();
+    under('这是 AppOS 的主界面：一个镜像库。列表直接来自 Google 官方的系统镜像目录（sys-img2），AppOS 只额外标注每个版本的适配状态。', 'This is AppOS\'s home screen: an image library. The list comes straight from Google\'s official system-image index (sys-img2); AppOS only adds each version\'s adaptation status.');
+  }
+  // events
+  $('#screen').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (b && !b.disabled) {
+      const api = +b.dataset.api;
+      if (b.dataset.act === 'dl') { if (S.licensed) download(api); else openLicense(api); }
+      if (b.dataset.act === 'start') { S.hintStart = null; byApi[api].status === 'verified' ? boot(api) : warn(api); }
+      if (b.dataset.act === 'back') show('guest');
+      return;
+    }
+    const app = e.target.closest('.app'); if (app) { guestApp(app.dataset.app); return; }
+    const nv = e.target.closest('[data-nav]'); if (nv) { if (nv.dataset.nav === 'recent') toast('最近任务（客户机自己的界面）', 'Recents (the guest\'s own UI)'); else show('guest'); return; }
+    const tool = e.target.closest('[data-tool]'); if (tool) {
+      const m = {apk: ['选一个 APK → 内置 adb 客户端推送并 pm install 到客户机', 'Pick an APK → the built-in adb client pushes it and runs pm install in the guest'], file: ['选文件 → 复制到客户机 /sdcard/Download', 'Pick a file → copied to /sdcard/Download in the guest'], clip: ['剪贴板双向同步：手机复制，客户机就能粘贴', 'Two-way clipboard: copy on the phone, paste in the guest'], set: ['设置：后台继续运行、息屏保持唤醒、客户机联网…', 'Settings: keep running in background, stay awake, guest networking…']}[tool.dataset.tool];
+      toast(m[0], m[1]); return;
+    }
+  });
+  $('#lic-yes').addEventListener('click', () => { S.licensed = true; closeSheet(); download(+$('#lic-yes').dataset.api); });
+  $('#lic-no').addEventListener('click', () => { closeSheet(); step(0); toast('不同意就不会下载。你也可以改为导入已有的官方 zip。', 'Declining means nothing is downloaded. You can also import an official ZIP instead.'); });
+  $('#scrim').addEventListener('click', () => { if ($('#panel').classList.contains('on')) closePanel(); else if ($('#sheet').classList.contains('on')) { closeSheet(); step(0); } });
+  $('#fab').addEventListener('click', openPanel);
+  $('#pn-home').addEventListener('click', () => { closePanel(); show('home'); renderHome(); toast('客户机仍在后台运行', 'The guest keeps running in the background'); });
+  $('#pn-off').addEventListener('click', () => { closePanel(); const api = S.running; S.running = null; show('home'); renderHome(); toast(`Android ${byApi[api].rel} 已关机`, `Android ${byApi[api].rel} shut down`); step(0); under('关机走的是 Android 自己的关机流程（最多约 40 秒）。现在可以去试试未验证的版本了：下载 Android 15 并启动。', 'Shutdown runs Android\'s own shutdown sequence (up to about 40 s). Now try an Unverified version: download Android 15 and start it.'); });
+  $('#demo-reset').addEventListener('click', reset);
+  $('#demo-try15').addEventListener('click', () => {
+    reset(); S.licensed = true; S.installed[35] = {state: 'ok'}; S.hintStart = 35; step(2); renderHome();
+    $('#device').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+    under('Android 15 已经装好（演示跳过了下载）。它是「未验证」版本——点「启动」看看会发生什么。', 'Android 15 is installed (download skipped for the demo). It is Unverified — tap “Start” and see what happens.');
+  });
+  setInterval(() => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }, 10000);
+  return { init: reset, refresh: renderHome, relabel() { renderHome(); if (lastUnder) under(...lastUnder); } };
+})();
+
+applyLang();
+Demo.init();
+Flow.init();
+const d = new Date(); $('#clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+})();
+</script>
+</body>
+</html>
