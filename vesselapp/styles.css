@@ -137,6 +137,7 @@ code, kbd { font-family: var(--mono); font-size: .92em; }
 .hero__glow--b { width: 460px; height: 460px; background: #ffe0c7; bottom: -220px; right: -100px; }
 .hero__in { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
 .hero h1 { font-size: clamp(36px, 5.2vw, 60px); letter-spacing: -.035em; }
+:root[data-lang="zh"] .hero h1 { font-size: clamp(31px, 4.5vw, 53px); letter-spacing: -.01em; }
 .hero h1 .hl { position: relative; white-space: nowrap; }
 .hero h1 .hl::after {
   content: ""; position: absolute; left: -2px; right: -2px; bottom: .06em; height: .3em;
