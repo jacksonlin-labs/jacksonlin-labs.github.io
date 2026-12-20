@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 The Vessel Authors
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vessel — run a second copy of an app, without root</title>
+<meta name="description" content="Vessel is a clean-room, no-root Android app-virtualization engine, Apache-2.0. Two copies of an app on one phone, a work-profile system space, and per-instance network exits. Help us verify more Android versions and devices.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:title" content="Vessel — run a second copy of an app, without root">
+<meta property="og:description" content="A clean-room, no-root Android app-virtualization engine. Apache-2.0. Help us support more Android versions and devices.">
+<meta property="og:type" content="website">
+</head>
+<body>
+
+<!-- ============ nav ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="26" height="26" rx="8" fill="#2457f5"/><rect x="16" y="16" width="26" height="26" rx="8" fill="#ff8a3d"/><path d="M16 16h16v8a8 8 0 0 1-8 8h-8V16Z" fill="#14246b"/></svg>
+      Vessel
+    </a>
+    <nav class="nav__links">
+      <a href="#what"><t-en>What it does</t-en><t-zh>它做什么</t-zh></a>
+      <a href="#demo"><t-en>Live demo</t-en><t-zh>互动演示</t-zh></a>
+      <a href="#spaces"><t-en>Two spaces</t-en><t-zh>两种空间</t-zh></a>
+      <a href="#screens"><t-en>Screens</t-en><t-zh>界面</t-zh></a>
+      <a href="#compat"><t-en>Compatibility</t-en><t-zh>兼容性</t-zh></a>
+      <a href="#contribute"><t-en>Contribute</t-en><t-zh>参与贡献</t-zh></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-setlang="en" aria-pressed="true">EN</button>
+      <button type="button" data-setlang="zh" aria-pressed="false">中文</button>
+    </div>
+    <a class="btn btn--ghost btn--sm" href="https://github.com/jacksonlin-labs/VesselApp" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.07.78 2.16v3.2c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ hero ============ -->
+<section class="hero">
+  <div class="hero__bg">
+    <div class="hero__glow hero__glow--a"></div>
+    <div class="hero__glow hero__glow--b"></div>
+    <canvas id="particles"></canvas>
+  </div>
+  <div class="wrap hero__in">
+    <div>
+      <span class="eyebrow">
+        <t-en>Apache-2.0 · clean-room · no root</t-en><t-zh>Apache-2.0 · 全新编写 · 无需 root</t-zh>
+      </span>
+      <h1>
+        <t-en>Two copies of an app.<br><span class="hl">One phone.</span> No root.</t-en>
+        <t-zh>一台手机，<br><span class="hl">两份应用</span>，<br>无需 root。</t-zh>
+      </h1>
+      <p class="lede">
+        <t-en>Vessel is an Android app-virtualization engine and the app built on it. One ordinary APK installs other APKs into a private space and runs them inside its own processes — a second account, an app you would rather not install on the phone itself, or an app that should take a different network exit from everything else.</t-en>
+        <t-zh>Vessel 是一个 Android 应用虚拟化引擎，以及基于它的应用。一个普通的 APK 就能把别的 APK 装进自己的私有空间、在自己的进程里跑起来——第二个账号、不想真正装到手机上的应用，或者需要和手机其余部分走不同网络出口的应用。</t-zh>
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#demo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <t-en>Try the live demo</t-en><t-zh>打开互动演示</t-zh>
+        </a>
+        <a class="btn btn--amber" href="#contribute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <t-en>Help us support more Androids</t-en><t-zh>帮我们适配更多安卓版本</t-zh>
+        </a>
+        <a class="btn btn--ghost" href="https://github.com/jacksonlin-labs/VesselApp/releases" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <t-en>Download APK</t-en><t-zh>下载 APK</t-zh>
+        </a>
+      </div>
+      <div class="hero__meta">
+        <span class="pill"><i class="dot"></i><t-en>Android 12–17 (API 31–37)</t-en><t-zh>Android 12–17（API 31–37）</t-zh></span>
+        <span class="pill"><i class="dot dot--blue"></i>arm64-v8a · x86_64</span>
+        <span class="pill"><i class="dot dot--amber"></i><t-en>v0.3.0 · not on Google Play</t-en><t-zh>v0.3.0 · 不上架 Google Play</t-zh></span>
+      </div>
+    </div>
+
+    <div class="hero__art">
+      <div class="orbit">
+        <div class="orbit__ring"></div>
+        <div class="orbit__ring"></div>
+        <div class="orbit__core">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="26" height="26" rx="8" fill="#2457f5"/><rect x="16" y="16" width="26" height="26" rx="8" fill="#ff8a3d"/><path d="M16 16h16v8a8 8 0 0 1-8 8h-8V16Z" fill="#14246b"/></svg>
+        </div>
+        <div class="orbit__chip orbit__chip--1"><i style="background:#2457f5"></i><t-en>Instance 1</t-en><t-zh>副本 1</t-zh></div>
+        <div class="orbit__chip orbit__chip--2"><i style="background:#ff8a3d"></i><t-en>Instance 2</t-en><t-zh>副本 2</t-zh></div>
+        <div class="orbit__chip orbit__chip--3"><i style="background:#157a52"></i><t-en>Own network exit</t-en><t-zh>独立网络出口</t-zh></div>
+        <div class="orbit__chip orbit__chip--4"><i style="background:#14246b"></i><t-en>Work profile</t-en><t-zh>工作资料</t-zh></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ what it does ============ -->
+<section class="section section--tint" id="what">
+  <div class="wrap">
+    <div class="section-head rv">
+      <span class="eyebrow"><t-en>What it does</t-en><t-zh>它解决什么</t-zh></span>
+      <h2><t-en>Three problems one phone cannot normally solve</t-en><t-zh>一台手机原本解决不了的三件事</t-zh></h2>
+      <p class="lede"><t-en>Android installs one copy of an app, gives every app the same network, and makes you choose between installing something and not having it. Vessel changes all three — without modifying the system, without root, and without a system signature.</t-en><t-zh>Android 只允许一个应用装一份、所有应用共用同一条网络、想用某个应用就必须真的装上。Vessel 把这三点都改掉了——不改系统、不要 root、不要系统签名。</t-zh></p>
+    </div>
+    <div class="grid grid--3">
+      <article class="card card--lift rv">
+        <div class="card__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="3"/><path d="M8 21h10a3 3 0 0 0 3-3V8"/></svg></div>
+        <h3><t-en>Two accounts, side by side</t-en><t-zh>两个账号，各用各的</t-zh></h3>
+        <p><t-en>Run up to two independent instances of the same app, each with its own data, WebView storage, notifications and Recents entry. Import from an APK, a set of split APKs, an App Bundle archive, or clone an app already installed on the phone.</t-en><t-zh>同一个应用最多可以跑两个互不干扰的副本，各自有独立的数据、WebView 存储、通知和「最近任务」条目。可以从 APK、拆分 APK、App Bundle 安装包导入，也可以直接复制手机上已装好的应用。</t-zh></p>
+      </article>
+      <article class="card card--lift rv">
+        <div class="card__ico card__ico--navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+        <h3><t-en>A real work profile when it is needed</t-en><t-zh>需要时，用真正的工作资料</t-zh></h3>
+        <p><t-en>Some apps need what an in-process engine cannot give them: Google sign-in, FCM push, Play billing or integrity. Vessel can set up an Android work profile and install those apps there for real — their own UID, their own Play services, the system's own briefcase badge.</t-en><t-zh>有些应用需要进程内引擎给不了的东西：Google 登录、FCM 推送、Play 结算或完整性校验。这时 Vessel 可以建立一个 Android 工作资料，把它们真正装进去——独立 UID、独立的 Play 服务、系统自带的公文包角标。</t-zh></p>
+      </article>
+      <article class="card card--lift rv">
+        <div class="card__ico card__ico--amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg></div>
+        <h3><t-en>One instance, its own network exit</t-en><t-zh>某个副本，走自己的出口</t-zh></h3>
+        <p><t-en>Give a single instance its own exit — an exit app running inside Vessel, or a SOCKS5/HTTP address you type in. The rest of the phone is untouched: no VPN, no tun interface, no system-wide setting. If the exit is down, the connection fails instead of quietly going direct.</t-en><t-zh>可以只给某一个副本配一个网络出口——Vessel 里运行的出口应用，或者你自己填的 SOCKS5／HTTP 地址。手机其余部分完全不受影响：没有 VPN、没有 tun 网卡、不改全局设置。出口不可用时连接直接失败，不会悄悄走直连。</t-zh></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ interactive demo ============ -->
+<section class="section" id="demo">
+  <div class="wrap">
+    <div class="section-head center rv">
+      <span class="eyebrow"><t-en>Live demo · click anything</t-en><t-zh>互动演示 · 随便点</t-zh></span>
+      <h2><t-en>See what the app actually does</t-en><t-zh>这个应用到底是怎么用的</t-zh></h2>
+      <p class="lede center"><t-en>This is a simulation of the real Vessel UI running in your browser — nothing is installed and nothing leaves this page. Add an app, read its verdict, pick a space, then open two copies at once.</t-en><t-zh>下面是 Vessel 真实界面的浏览器模拟版——不会安装任何东西，也不会有数据离开这个页面。添加一个应用、看兼容结论、选空间，然后把两个副本同时打开。</t-zh></p>
+    </div>
+
+    <div class="demo">
+      <!-- phone -->
+      <div class="phone rv">
+        <div class="phone__notch"></div>
+        <div class="phone__screen">
+          <div class="sbar"><span id="clock">9:41</span><span>· · ▮</span></div>
+          <div class="pview" id="pview">
+
+            <!-- library -->
+            <section class="pscreen is-on" data-screen="library">
+              <div class="ptop"><span class="ptop__logo">
+                <svg viewBox="0 0 48 48"><rect x="6" y="6" width="26" height="26" rx="8" fill="#2457f5"/><rect x="16" y="16" width="26" height="26" rx="8" fill="#ff8a3d"/><path d="M16 16h16v8a8 8 0 0 1-8 8h-8V16Z" fill="#14246b"/></svg>
+                <b>Vessel</b></span>
+              </div>
+              <div id="libEmpty" class="pempty">
+                <div>
+                  <svg width="84" height="64" viewBox="0 0 84 64" fill="none" aria-hidden="true">
+                    <rect x="12" y="6" width="38" height="38" rx="11" stroke="#c9d3ea" stroke-width="2"/>
+                    <rect x="34" y="20" width="38" height="38" rx="11" stroke="#c9d3ea" stroke-width="2" stroke-dasharray="5 4"/>
+                    <circle cx="34" cy="48" r="9" fill="#2457f5"/><circle cx="62" cy="48" r="9" fill="#ff8a3d"/>
+                    <text x="34" y="52" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+                    <text x="62" y="52" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+                  </svg>
+                  <b><t-en>No instances yet</t-en><t-zh>还没有副本</t-zh></b>
+                  <p><t-en>Pick an app already on your phone and make a separate copy for another account.</t-en><t-zh>从手机上已经装好的应用里选一个，为另一个账号单独建一份。</t-zh></p>
+                </div>
+              </div>
+              <div id="libList" style="display:none"></div>
+              <button class="pbtn" data-go="picker"><t-en>＋ Add app</t-en><t-zh>＋ 添加应用</t-zh></button>
+            </section>
+
+            <!-- picker -->
+            <section class="pscreen" data-screen="picker">
+              <div class="ptop"><button class="ptop__back" data-go="library">←</button><h4><t-en>Add app</t-en><t-zh>添加应用</t-zh></h4></div>
+              <p class="psub"><t-en>Apps on this phone · tap one to check it</t-en><t-zh>手机上的应用 · 点一个先做检查</t-zh></p>
+              <div class="applist" id="pickerList"></div>
+            </section>
+
+            <!-- verdict -->
+            <section class="pscreen" data-screen="verdict">
+              <div class="ptop"><button class="ptop__back" data-go="picker">←</button><h4><t-en>Check result</t-en><t-zh>检查结论</t-zh></h4></div>
+              <div id="verdictBody"></div>
+              <button class="pbtn" id="confirmAdd"><t-en>Add to Vessel</t-en><t-zh>添加到 Vessel</t-zh></button>
+            </section>
+
+            <!-- network -->
+            <section class="pscreen" data-screen="network">
+              <div class="ptop"><button class="ptop__back" data-go="library">←</button><h4><t-en>Network isolation</t-en><t-zh>网络隔离</t-zh></h4></div>
+              <div id="netBody"></div>
+            </section>
+
+            <!-- settings/about -->
+            <section class="pscreen" data-screen="limits">
+              <div class="ptop"><button class="ptop__back" data-go="library">←</button><h4><t-en>Known limitations</t-en><t-zh>已知限制</t-zh></h4></div>
+              <div id="limitsBody"></div>
+            </section>
+
+          </div>
+          <div class="ptabs">
+            <button class="ptab" data-tab="library" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+              <t-en>Library</t-en><t-zh>应用库</t-zh>
+            </button>
+            <button class="ptab" data-tab="network" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>
+              <t-en>Network</t-en><t-zh>网络</t-zh>
+            </button>
+            <button class="ptab" data-tab="limits" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+              <t-en>Limits</t-en><t-zh>限制</t-zh>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- side -->
+      <div class="demo__side rv">
+        <h3><t-en>What you are looking at</t-en><t-zh>这一步在发生什么</t-zh></h3>
+        <ol class="steps" id="steps">
+          <li data-step="1"><div><b><t-en>Pick an app</t-en><t-zh>选一个应用</t-zh></b><p><t-en>Any app already on the phone, or an APK / split APK / .apks / .xapk file you downloaded.</t-en><t-zh>手机上已有的任意应用，或者你下载好的 APK、拆分 APK、.apks、.xapk 文件。</t-zh></p></div></li>
+          <li data-step="2"><div><b><t-en>Read the honest verdict</t-en><t-zh>看一眼如实的结论</t-zh></b><p><t-en>Before anything is installed, Vessel says Supported, Partial — naming the features that will not work — or Refused, with the reason. It never pretends.</t-en><t-zh>在安装之前，Vessel 会给出结论：可运行、部分可用（并列出哪些功能用不了），或者拒绝（并说明原因）。它不会含糊其辞。</t-zh></p></div></li>
+          <li data-step="3"><div><b><t-en>Choose a space</t-en><t-zh>选一个空间</t-zh></b><p><t-en>Vessel space runs the app inside Vessel's own processes. System space installs it for real in a work profile. Vessel recommends one and says why.</t-en><t-zh>Vessel 空间在 Vessel 自己的进程里运行它；系统空间把它真正装进工作资料。Vessel 会推荐一个并说明理由。</t-zh></p></div></li>
+          <li data-step="4"><div><b><t-en>Open both copies</t-en><t-zh>两个副本一起开</t-zh></b><p><t-en>Each instance has its own data and its own task. Sign in to one account in each — they never see each other.</t-en><t-zh>每个副本有自己的数据和自己的任务栈。两边各登一个账号，互相看不见对方。</t-zh></p></div></li>
+        </ol>
+        <div class="demo__hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>
+            <t-en>Try the app that gets <b>Refused</b>, and the one that is <b>Partial</b> — refusing clearly is a feature, not a failure. Vessel does not hide from apps that look for a virtual environment.</t-en>
+            <t-zh>试试那个被<b>拒绝</b>的应用，和那个<b>部分可用</b>的——明确拒绝是能力，不是缺陷。Vessel 不会对检测虚拟环境的应用隐藏自己。</t-zh>
+          </span>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="resetDemo" style="margin-top:16px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v6h6"/><path d="M3.5 13a9 9 0 1 0 2.6-6.4L3 9"/></svg>
+          <t-en>Start the demo over</t-en><t-zh>重新开始演示</t-zh>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ two spaces ============ -->
+<section class="section section--solid" id="spaces">
+  <div class="wrap">
+    <div class="section-head rv">
+      <span class="eyebrow"><t-en>Two spaces, one library</t-en><t-zh>两种空间，一个应用库</t-zh></span>
+      <h2><t-en>The engine where it works, the work profile where it must</t-en><t-zh>能用引擎的用引擎，必须用系统的用系统</t-zh></h2>
+      <p class="lede"><t-en>Both kinds of space appear in the same list. Vessel reads an app's manifest and recommends one, and tells you what you give up either way.</t-en><t-zh>两种空间在同一个列表里。Vessel 会读应用的清单文件并推荐一个，同时告诉你两边各自要放弃什么。</t-zh></p>
+    </div>
+    <div class="spaces">
+      <article class="space space--v rv">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="3"/><path d="M8 21h10a3 3 0 0 0 3-3V8"/></svg><t-en>Vessel space</t-en><t-zh>Vessel 空间</t-zh></h3>
+        <p><t-en>The in-process engine. Apps run inside Vessel's own processes and Linux UID; Vessel stands in for the system services the app talks to.</t-en><t-zh>进程内引擎。应用跑在 Vessel 自己的进程和 Linux UID 里，Vessel 代替系统服务回应它的调用。</t-zh></p>
+        <ul class="flist">
+          <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en>Up to two instances of the same app</t-en><t-zh>同一应用最多两个副本</t-zh></li>
+          <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en>Nothing is installed in the system</t-en><t-zh>完全不装进系统</t-zh></li>
+          <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en>Per-instance network exit</t-en><t-zh>可按副本设置网络出口</t-zh></li>
+          <li><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg><t-en>Google sign-in, push and Play integrity are limited</t-en><t-zh>Google 登录、推送、Play 完整性受限</t-zh></li>
+          <li><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg><t-en>Not a security sandbox — one UID, shared permissions</t-en><t-zh>不是安全沙箱——共用一个 UID 与权限</t-zh></li>
+        </ul>
+      </article>
+      <article class="space space--s rv">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><t-en>System space (work profile)</t-en><t-zh>系统空间（工作资料）</t-zh></h3>
+        <p><t-en>Vessel becomes the profile owner of an Android work profile. Apps there are genuinely installed, with their own UID and their own Play services.</t-en><t-zh>Vessel 作为 Android 工作资料的所有者。里面的应用是真正安装的，有独立 UID 和独立的 Play 服务。</t-zh></p>
+        <ul class="flist">
+          <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en>Google sign-in, FCM push, Play billing and integrity work</t-en><t-zh>Google 登录、FCM 推送、Play 结算与完整性都可用</t-zh></li>
+          <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en>Real OS isolation, the system's own briefcase badge</t-en><t-zh>系统级隔离，带系统的公文包角标</t-zh></li>
+          <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en>Pause the profile and its apps and notifications pause too</t-en><t-zh>暂停工作资料，里面的应用和通知一起暂停</t-zh></li>
+          <li><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg><t-en>One copy per app, and the device must allow a work profile</t-en><t-zh>每个应用只能一份，且设备要允许建工作资料</t-zh></li>
+          <li><svg class="n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg><t-en>No per-instance network exit</t-en><t-zh>不支持按副本设置网络出口</t-zh></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ network ============ -->
+<section class="section" id="network">
+  <div class="wrap net">
+    <div class="net__stage rv">
+      <canvas id="netcanvas" width="760" height="430"></canvas>
+    </div>
+    <div class="rv">
+      <span class="eyebrow eyebrow--amber"><t-en>Network isolation</t-en><t-zh>网络隔离</t-zh></span>
+      <h2><t-en>One app out a different door</t-en><t-zh>只让一个应用走另一个门</t-zh></h2>
+      <p class="lede" style="margin-top:14px"><t-en>Flip the switch and watch what changes: only the instance you configured leaves through the exit. Everything else on the phone — the browser, your mail, the other instance — keeps using the normal connection. There is no VPN and no system-wide setting, so nothing else notices.</t-en><t-zh>拨一下开关看看变化：只有你配置过的那个副本会从出口出去。手机上其余部分——浏览器、邮件、另一个副本——照常走原来的网络。没有 VPN、不改全局设置，其他部分毫无感觉。</t-zh></p>
+      <label class="switch" style="margin-top:24px">
+        <input type="checkbox" id="netToggle">
+        <span class="switch__track"></span>
+        <b><t-en>Network exit for Instance 2</t-en><t-zh>为副本 2 启用网络出口</t-zh></b>
+      </label>
+      <ul class="flist" style="margin-top:22px">
+        <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en><b>Fail closed.</b> If the exit is unavailable, connections fail — they never silently fall back to direct.</t-en><t-zh><b>失败即断。</b>出口不可用时连接直接失败，绝不悄悄回落到直连。</t-zh></li>
+        <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en><b>Your exit, not ours.</b> Vessel ships no servers, subscriptions or rules — you point it at an exit app inside Vessel or a SOCKS5/HTTP address.</t-en><t-zh><b>出口是你自己的。</b>Vessel 不提供任何服务器、订阅或规则——你指定 Vessel 里的出口应用，或一个 SOCKS5／HTTP 地址。</t-zh></li>
+        <li><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><t-en><b>Check it.</b> “Test exit” reports the exit's public IP address and region before you rely on it.</t-en><t-zh><b>可以验证。</b>「测试出口」会先告诉你出口的公网 IP 和地区，再决定是否使用。</t-zh></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ screenshots ============ -->
+<section class="section section--tint" id="screens">
+  <div class="wrap">
+    <div class="section-head center rv">
+      <span class="eyebrow"><t-en>The real app</t-en><t-zh>真实界面</t-zh></span>
+      <h2><t-en>Screens from a Pixel 7</t-en><t-zh>来自 Pixel 7 的实拍</t-zh></h2>
+      <p class="lede center"><t-en>Material 3, light and dark, English and Simplified Chinese. Click any screen to enlarge.</t-en><t-zh>Material 3 设计，支持浅色／深色、英文与简体中文。点任意一张可放大。</t-zh></p>
+    </div>
+    <div class="shots rv" id="shots"></div>
+  </div>
+</section>
+
+<!-- ============ compatibility ============ -->
+<section class="section" id="compat">
+  <div class="wrap">
+    <div class="section-head rv">
+      <span class="eyebrow"><t-en>Measured, not claimed</t-en><t-zh>实测，不是声称</t-zh></span>
+      <h2><t-en>Where Vessel is verified today</t-en><t-zh>目前验证到哪一步</t-zh></h2>
+      <p class="lede"><t-en>Every Android level below runs the full instrumented suite plus an app corpus of 57 open-source apps from F-Droid. An app passes only if it reaches first frame, posts a notification, survives a configuration change and goes background-and-back. A correct refusal counts as a pass.</t-en><t-zh>下面每个 Android 版本都跑完整的仪器化测试套件，外加 57 个来自 F-Droid 的开源应用语料库。一个应用必须跑到首帧、发出通知、扛住配置变更、切后台再回来才算通过；正确地拒绝也算通过。</t-zh></p>
+    </div>
+    <div class="matrix rv" id="matrix"></div>
+
+    <h3 class="rv" style="margin-top:46px"><t-en>Real hardware: this is where we need you</t-en><t-zh>真机覆盖：这里最需要你</t-zh></h3>
+    <p class="lede rv" style="margin-top:10px"><t-en>Emulators cannot tell us how a vendor's power-management layer, a vendor's work-profile implementation or a vendor's ROM behaves. Today that part of the matrix is one phone wide.</t-en><t-zh>模拟器测不出厂商的省电策略、工作资料实现和定制 ROM 的真实表现。现在真机这一栏，只有一台手机宽。</t-zh></p>
+    <div class="devboard rv" id="devboard"></div>
+  </div>
+</section>
+
+<!-- ============ contribute ============ -->
+<section class="section section--solid" id="contribute">
+  <div class="wrap">
+    <div class="section-head center rv">
+      <span class="eyebrow eyebrow--amber"><t-en>Contribute</t-en><t-zh>参与贡献</t-zh></span>
+      <h2><t-en>Help Vessel run on more Androids</t-en><t-zh>帮 Vessel 跑在更多安卓上</t-zh></h2>
+      <p class="lede center"><t-en>Vessel is Apache-2.0 and written from scratch — there is no VirtualApp code in it, and every source file carries a provenance header. The single most useful thing you can give the project is a run on a phone we do not have.</t-en><t-zh>Vessel 以 Apache-2.0 开源，代码全部从零写成——不含任何 VirtualApp 代码，每个源文件都带来源声明。对这个项目最有用的一件事，就是在我们没有的那台手机上跑一次。</t-zh></p>
+    </div>
+
+    <div class="ways">
+      <article class="way way--hero rv">
+        <span class="way__time">⏱ <t-en>5 minutes · no coding</t-en><t-zh>5 分钟 · 不用写代码</t-zh></span>
+        <h3><t-en>Report what happened on your phone</t-en><t-zh>报告你手机上的结果</t-zh></h3>
+        <p><t-en>Install the APK, add one app you actually use, and tell us what Vessel said and what the app did. A report from a Samsung, Xiaomi, OPPO, vivo, Honor, Motorola or Nothing phone is worth more to us than a hundred emulator runs.</t-en><t-zh>装上 APK，添加一个你真正在用的应用，然后告诉我们 Vessel 给了什么结论、应用实际表现如何。来自三星、小米、OPPO、vivo、荣耀、摩托罗拉或 Nothing 手机的一份报告，比一百次模拟器运行更有价值。</t-zh></p>
+        <ul>
+          <li><t-en>Phone model and Android version</t-en><t-zh>手机型号与 Android 版本</t-zh></li>
+          <li><t-en>The app, its version and where it came from</t-en><t-zh>应用名称、版本与来源</t-zh></li>
+          <li><t-en>The verdict Vessel showed, and what you saw</t-en><t-zh>Vessel 显示的结论，和你看到的现象</t-zh></li>
+          <li><t-en>Optional: <b>Settings → Diagnostics</b> (redacted, no app data)</t-en><t-zh>可选：<b>设置 → 诊断</b>（已脱敏，不含应用数据）</t-zh></li>
+        </ul>
+        <a class="btn btn--amber" href="https://github.com/jacksonlin-labs/VesselApp/issues/new?template=app_compatibility.yml" target="_blank" rel="noopener">
+          <t-en>Open a compatibility report</t-en><t-zh>提交一份兼容性报告</t-zh>
+        </a>
+      </article>
+
+      <article class="way rv">
+        <span class="way__time">⏱ <t-en>1 hour · one command</t-en><t-zh>1 小时 · 一条命令</t-zh></span>
+        <h3><t-en>Run the suite on your device</t-en><t-zh>在你的设备上跑测试套件</t-zh></h3>
+        <p><t-en>If you have adb and a spare phone, run the instrumented suite and the app corpus. The scripts download the corpus from F-Droid and verify each APK's SHA-256; nothing third-party is committed to the repo.</t-en><t-zh>如果你有 adb 和一台备用机，可以跑仪器化套件和应用语料库。脚本会从 F-Droid 下载语料并校验每个 APK 的 SHA-256，仓库里不会提交任何第三方包。</t-zh></p>
+        <div class="codebox">
+          <button class="copy" data-copy="corpus"><t-en>Copy</t-en><t-zh>复制</t-zh></button>
+<pre id="code-corpus"><span class="c"># build · install · run the corpus</span>
+./gradlew <span class="k">:vessel-app:installDebug</span>
+scripts/corpus-fetch.sh ~/corpus arm64-v8a
+scripts/corpus-run.sh &lt;serial&gt; ~/corpus</pre>
+        </div>
+        <a class="btn btn--ghost" href="https://github.com/jacksonlin-labs/VesselApp/blob/main/docs/05-testing-ci.md" target="_blank" rel="noopener">
+          <t-en>Testing guide</t-en><t-zh>测试说明</t-zh>
+        </a>
+      </article>
+
+      <article class="way rv">
+        <span class="way__time">⏱ <t-en>A weekend · code</t-en><t-zh>一个周末 · 写代码</t-zh></span>
+        <h3><t-en>Pick up an open engineering item</t-en><t-zh>认领一项待办工程</t-zh></h3>
+        <p><t-en>These are tracked in the status document and are genuinely open — small, well-bounded, and each one moves the compatibility matrix.</t-en><t-zh>这些都记在现状文档里，确实还没人做——范围清楚、边界明确，每一项都能把兼容性矩阵往前推一格。</t-zh></p>
+        <ul>
+          <li><t-en>A KSP generator and a per-API <code>verifyMirrors</code> task for the hand-written hidden-API mirrors</t-en><t-zh>为手写的隐藏 API 镜像做 KSP 生成器和按 API 的 <code>verifyMirrors</code> 任务</t-zh></li>
+          <li><t-en>The 32-bit helper APK, still unbuilt</t-en><t-zh>32 位辅助 APK，尚未构建</t-zh></li>
+          <li><t-en>Re-run the historical corpus failures and refresh the matrix</t-en><t-zh>重跑历史语料失败项并刷新矩阵</t-zh></li>
+          <li><t-en>Cross-machine reproducibility of the release APK</t-en><t-zh>发布 APK 的跨机器可复现性</t-zh></li>
+          <li><t-en>Turn the performance smoke measurements into gates</t-en><t-zh>把性能冒烟测量变成卡点</t-zh></li>
+        </ul>
+        <a class="btn btn--ghost" href="https://github.com/jacksonlin-labs/VesselApp/blob/main/docs/11-status-and-compatibility.md#5-open-engineering-items" target="_blank" rel="noopener">
+          <t-en>Open items</t-en><t-zh>待办清单</t-zh>
+        </a>
+      </article>
+    </div>
+
+    <div class="cta rv">
+      <canvas id="ctacanvas"></canvas>
+      <h3><t-en>Does your phone run Vessel? We genuinely do not know yet.</t-en><t-zh>你的手机能跑 Vessel 吗？我们是真的还不知道。</t-zh></h3>
+      <p><t-en>Android 12 to 17 is covered on emulators and on exactly one Pixel. Every other make and model is unverified. Ten minutes of your time closes a real gap in the matrix — and your name goes in the report.</t-en><t-zh>Android 12 到 17 在模拟器上都验证过，真机只有一台 Pixel。其他所有品牌和型号都还是空白。你花十分钟，就能把矩阵里的一个真实缺口补上——报告里会写上你的名字。</t-zh></p>
+      <div class="cta__row">
+        <a class="btn btn--primary" href="https://github.com/jacksonlin-labs/VesselApp/issues/new?template=app_compatibility.yml" target="_blank" rel="noopener">
+          <t-en>Report a device or an app</t-en><t-zh>报告一台设备或一个应用</t-zh>
+        </a>
+        <a class="btn btn--ghost" href="https://github.com/jacksonlin-labs/VesselApp/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">
+          <t-en>Read CONTRIBUTING</t-en><t-zh>阅读贡献指南</t-zh>
+        </a>
+        <a class="btn btn--ghost" href="https://github.com/jacksonlin-labs/VesselApp" target="_blank" rel="noopener">
+          <t-en>Star the repo</t-en><t-zh>给个 Star</t-zh>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ what it is not ============ -->
+<section class="section" id="honest">
+  <div class="wrap">
+    <div class="section-head rv">
+      <span class="eyebrow"><t-en>Read this before you install</t-en><t-zh>安装前请先读这段</t-zh></span>
+      <h2><t-en>What Vessel is not</t-en><t-zh>Vessel 不是什么</t-zh></h2>
+      <p class="lede"><t-en>A tool that overstates itself is worse than no tool. These limits are by design, and the app says so in its own UI.</t-en><t-zh>一个夸大自己的工具比没有工具更糟。下面这些限制是设计如此，应用自己的界面里也会这么说。</t-zh></p>
+    </div>
+    <div class="nots rv">
+      <div class="not">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <div><b><t-en>Not a security sandbox</t-en><t-zh>不是安全沙箱</t-zh></b><p><t-en>Apps in the Vessel space share one Linux UID with Vessel and with each other. Use it for multiple accounts and compatibility — not to contain an app you do not trust.</t-en><t-zh>Vessel 空间里的应用与 Vessel、与彼此共用一个 Linux UID。它适合多账号和兼容性场景，不适合用来关住你不信任的应用。</t-zh></p></div>
+      </div>
+      <div class="not">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <div><b><t-en>Not a way to hide</t-en><t-zh>不是用来隐藏的</t-zh></b><p><t-en>Vessel does not try to hide from apps that detect virtual environments, does not sanitize <code>/proc</code> or stack traces, and honours <code>REQUIRE_SECURE_ENV</code>. A built-in self-test checks that it stays detectable.</t-en><t-zh>Vessel 不会对检测虚拟环境的应用隐藏自己，不清洗 <code>/proc</code> 和调用栈，并遵守 <code>REQUIRE_SECURE_ENV</code>。内置自检会确认它始终可被检测到。</t-zh></p></div>
+      </div>
+      <div class="not">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <div><b><t-en>Permissions are shared</t-en><t-zh>权限是共享的</t-zh></b><p><t-en>Vessel holds common runtime permissions on behalf of the apps inside it, so a permission you grant to Vessel is granted to every app in its space. It never asks for SMS, call log, background location, all-files access, overlay or install-packages.</t-en><t-zh>Vessel 代里面的应用持有常用运行时权限，所以你授予 Vessel 的权限，等于授予了空间里每个应用。它不会申请短信、通话记录、后台定位、所有文件访问、悬浮窗或安装应用权限。</t-zh></p></div>
+      </div>
+      <div class="not">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <div><b><t-en>Not on Google Play</t-en><t-zh>不上架 Google Play</t-zh></b><p><t-en>Loading user-supplied code conflicts with Play's dynamic-code-loading policy, so Vessel is distributed as a signed APK from GitHub Releases. Check the certificate digest before you install.</t-en><t-zh>加载用户提供的代码与 Play 的动态代码加载政策冲突，所以 Vessel 通过 GitHub Releases 以签名 APK 分发。安装前请核对证书指纹。</t-zh></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ footer ============ -->
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div>
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="26" height="26" rx="8" fill="#2457f5"/><rect x="16" y="16" width="26" height="26" rx="8" fill="#ff8a3d"/><path d="M16 16h16v8a8 8 0 0 1-8 8h-8V16Z" fill="#14246b"/></svg>
+        Vessel
+      </a>
+      <p class="foot__note" style="margin-top:12px">
+        <t-en>Copyright 2026 The Vessel Authors. Licensed under the Apache License, Version 2.0. Apps you run inside Vessel keep their own licenses and terms of service.</t-en>
+        <t-zh>Copyright 2026 The Vessel Authors，以 Apache License 2.0 授权。在 Vessel 里运行的应用仍受其自身许可证与服务条款约束。</t-zh>
+      </p>
+    </div>
+    <div class="foot__links">
+      <div class="foot__col">
+        <h5><t-en>Project</t-en><t-zh>项目</t-zh></h5>
+        <a href="https://github.com/jacksonlin-labs/VesselApp" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/releases" target="_blank" rel="noopener"><t-en>Releases</t-en><t-zh>版本发布</t-zh></a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/blob/main/PROVENANCE.md" target="_blank" rel="noopener"><t-en>Provenance</t-en><t-zh>代码来源</t-zh></a>
+      </div>
+      <div class="foot__col">
+        <h5><t-en>Documentation</t-en><t-zh>文档</t-zh></h5>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/blob/main/docs/01-architecture.md" target="_blank" rel="noopener"><t-en>Architecture</t-en><t-zh>架构</t-zh></a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/blob/main/docs/09-system-space.md" target="_blank" rel="noopener"><t-en>System space</t-en><t-zh>系统空间</t-zh></a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/blob/main/docs/10-network-space.md" target="_blank" rel="noopener"><t-en>Network isolation</t-en><t-zh>网络隔离</t-zh></a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/blob/main/docs/11-status-and-compatibility.md" target="_blank" rel="noopener"><t-en>Status &amp; compatibility</t-en><t-zh>现状与兼容性</t-zh></a>
+      </div>
+      <div class="foot__col">
+        <h5><t-en>Take part</t-en><t-zh>参与</t-zh></h5>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/issues/new?template=app_compatibility.yml" target="_blank" rel="noopener"><t-en>App compatibility report</t-en><t-zh>应用兼容性报告</t-zh></a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/issues/new?template=bug_report.yml" target="_blank" rel="noopener"><t-en>Bug report</t-en><t-zh>问题反馈</t-zh></a>
+        <a href="https://github.com/jacksonlin-labs/VesselApp/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><t-en>Contributing guide</t-en><t-zh>贡献指南</t-zh></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script src="app.js"></script>
+</body>
+</html>
