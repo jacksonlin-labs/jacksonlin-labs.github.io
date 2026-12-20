@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<!--
+  Redroid Cloud — product landing page
+  SPDX-License-Identifier: Apache-2.0
+  Plain HTML/CSS/JS. No build step, no third-party requests, no tracking.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redroid Cloud：开源、可私有化部署的云手机平台</title>
+<meta name="description" content="Redroid Cloud 是开源（Apache-2.0）、可私有化部署的云手机平台：在一台 Linux 服务器上批量运行 Android 12–16 云手机，团队用浏览器或手机 App 远程使用，还能用脚本、API、MCP 和 AI Agent 自动操作。">
+<meta name="theme-color" content="#050d1e">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Redroid Cloud">
+<meta property="og:title" content="Redroid Cloud：开源、可私有化部署的云手机平台">
+<meta property="og:description" content="在一台 Linux 服务器上批量运行 Android 云手机，团队用浏览器或手机 App 远程使用，还能用脚本、API 和 AI Agent 自动操作。">
+<meta property="og:url" content="https://jacksonlin-labs.github.io/redroid-cloud/">
+<meta property="og:image" content="https://jacksonlin-labs.github.io/redroid-cloud/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Redroid Cloud：开源、可私有化部署的云手机平台">
+<meta name="twitter:description" content="在一台 Linux 服务器上批量运行 Android 云手机，用浏览器、手机 App、脚本和 AI Agent 使用它们。">
+<meta name="twitter:image" content="https://jacksonlin-labs.github.io/redroid-cloud/assets/og.png">
+</head>
+<body>
+
+<!-- Icon sprite: one stroke weight (1.75) for the whole site -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.41.36.78 1.07.78 2.16v3.2c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+    <symbol id="i-recents" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+    <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4H8"/><path d="M2 14h2M20 14h2M9 13v2M15 13v2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5 15 8.6l6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1z"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9M6 13H2M22 13h-4M6.5 9C4.6 8.8 3 7.1 3 5M21 5c0 2.1-1.6 3.8-3.5 4M3 21c0-2.1 1.7-3.9 3.8-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+    <symbol id="i-contacts" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17a4 4 0 0 1 8 0"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v12l-6 6H5z"/><path d="M13 21v-6h6M9 8h6M9 12h4"/></symbol>
+    <symbol id="i-tri-back" viewBox="0 0 24 24"><path d="M16 5 7 12l9 7z"/></symbol>
+    <symbol id="i-dot-home" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">跳到正文</a>
+
+<!-- ================= nav ================= -->
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="Redroid Cloud 首页">
+      <span class="brand__mark" aria-hidden="true"><svg class="i"><use href="#i-logo"/></svg></span>
+      <span class="brand__name">Redroid Cloud</span>
+    </a>
+    <nav class="nav__links" id="nav-links" aria-label="页面导航">
+      <a href="#problems">解决什么</a>
+      <a href="#solution">一体化方案</a>
+      <a href="#video">演示视频</a>
+      <a href="#demos">互动演示</a>
+      <a href="#gallery">产品实拍</a>
+      <a href="#developers">开发者</a>
+      <a href="#start">快速开始</a>
+      <a href="#community">参与贡献</a>
+    </nav>
+    <div class="nav__end">
+      <a class="btn btn--nav" href="https://github.com/jacksonlin-labs/redroid-cloud" target="_blank" rel="noopener">
+        <svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
+      </a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开菜单">
+        <svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= hero ================= -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__sky">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero__fade" aria-hidden="true"></div>
+  </div>
+
+  <div class="wrap hero__in">
+    <div class="hero__copy">
+      <p class="hero__badge"><span class="dot" aria-hidden="true"></span>开源 · Apache-2.0 · 私有化部署</p>
+      <h1 id="hero-title"><span class="hero__name">Redroid Cloud</span><span class="hero__claim">开源、可私有化部署的<br class="br-wide">云手机平台</span></h1>
+      <p class="hero__lede">在一台 Linux 服务器上批量运行 Android 云手机，团队用浏览器或手机 App 远程使用，还能用脚本、API 和 AI Agent 自动操作。</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary btn--lg" href="https://github.com/jacksonlin-labs/redroid-cloud" target="_blank" rel="noopener">
+          <svg class="i" aria-hidden="true"><use href="#i-github"/></svg>在 GitHub 查看
+        </a>
+        <a class="btn btn--glass btn--lg" href="#start">
+          <svg class="i" aria-hidden="true"><use href="#i-book"/></svg>部署指南
+        </a>
+        <a class="btn btn--text-dark btn--lg" href="#video">
+          <svg class="i" aria-hidden="true"><use href="#i-play"/></svg>观看演示
+        </a>
+      </div>
+      <ul class="hero__facts" aria-label="要点">
+        <li>Android 12–16</li>
+        <li>Web 控制台 + Android / iOS App</li>
+        <li>REST · CLI · Python SDK · MCP</li>
+      </ul>
+    </div>
+    <p class="hero__hint" aria-hidden="true">移动鼠标靠近一台手机，点一下画面广播一次指令</p>
+  </div>
+
+  <div class="wrap hero__stage">
+    <figure class="frame-browser hero__browser">
+      <div class="frame-browser__bar" aria-hidden="true">
+        <span class="frame-browser__dots"><i></i><i></i><i></i></span>
+        <span class="frame-browser__url">https://&lt;你的服务器&gt;/workspace</span>
+      </div>
+      <img src="assets/shots/web-remote-workspace.webp" width="1600" height="760" alt="Redroid Cloud 远程工作台：左侧是 Android 云手机的实时画面，右侧是设备控制、应用管理、截图等工具，底部是事件与日志" fetchpriority="high">
+    </figure>
+    <figure class="frame-phone hero__phone">
+      <img src="assets/shots/app-control.webp" width="540" height="1135" alt="手机 App 正在控制一台 Android 16 云手机，顶部显示延迟 11ms 与画质「自动 · 标清」">
+    </figure>
+  </div>
+</section>
+
+<!-- ================= problems ================= -->
+<section class="section" id="problems" aria-labelledby="problems-title">
+  <div class="wrap">
+    <header class="head rv">
+      <p class="kicker">它解决什么问题</p>
+      <h2 id="problems-title">团队用 Android 设备，<br class="br-wide">卡在这六个地方</h2>
+      <p class="lede">从「谁手里有机器」到「数据放在哪」，Redroid Cloud 把设备变成服务器上的一项服务。</p>
+    </header>
+
+    <ol class="pains">
+      <li class="pain rv">
+        <span class="pain__no" aria-hidden="true">01</span>
+        <h3 class="pain__title">设备不够用</h3>
+        <p class="pain__before"><span class="tag tag--muted">以前</span><span class="strike">测试、运营、研发都要用 Android 设备，实体机贵、难管理、没法多人共享。</span></p>
+        <p class="pain__after"><span class="tag tag--accent">现在</span>一台服务器同时运行多台 Android 12–16 云手机，谁需要谁打开。</p>
+      </li>
+      <li class="pain rv">
+        <span class="pain__no" aria-hidden="true">02</span>
+        <h3 class="pain__title">多人抢设备</h3>
+        <p class="pain__before"><span class="tag tag--muted">以前</span><span class="strike">几个人共用一台机器，谁在用、什么时候能用都说不清。</span></p>
+        <p class="pain__after"><span class="tag tag--accent">现在</span>账号、角色权限、分组和预约；同一台设备同时只有一个人在控制，用完释放给别人。</p>
+      </li>
+      <li class="pain rv">
+        <span class="pain__no" aria-hidden="true">03</span>
+        <h3 class="pain__title">云手机「不像真机」</h3>
+        <p class="pain__before"><span class="tag tag--muted">以前</span><span class="strike">机型、指纹和设备标识一眼就能看出是模拟环境。</span></p>
+        <p class="pain__after"><span class="tag tag--accent">现在</span>每台可设定真实机型、指纹和设备标识，可选装 Google Play、可选 GPU 硬件渲染，还能走独立的网络出口。</p>
+      </li>
+      <li class="pain rv">
+        <span class="pain__no" aria-hidden="true">04</span>
+        <h3 class="pain__title">重复操作靠人点</h3>
+        <p class="pain__before"><span class="tag tag--muted">以前</span><span class="strike">同样的步骤，在每台设备上手工点一遍。</span></p>
+        <p class="pain__after"><span class="tag tag--accent">现在</span>录制或编写脚本，批量下发到多台设备、定时执行；或者一句话交给内置 AI Agent。</p>
+      </li>
+      <li class="pain rv">
+        <span class="pain__no" aria-hidden="true">05</span>
+        <h3 class="pain__title">外部工具要接设备</h3>
+        <p class="pain__before"><span class="tag tag--muted">以前</span><span class="strike">各个工具各连各的设备，权限和操作记录散在各处。</span></p>
+        <p class="pain__after"><span class="tag tag--accent">现在</span>远程 ADB、REST API、命令行、Python SDK 和 MCP 统一接入，权限和审计统一。</p>
+      </li>
+      <li class="pain rv">
+        <span class="pain__no" aria-hidden="true">06</span>
+        <h3 class="pain__title">数据要留在自己手里</h3>
+        <p class="pain__before"><span class="tag tag--muted">以前</span><span class="strike">托管的云手机服务，设备和数据都在别人的机房里。</span></p>
+        <p class="pain__after"><span class="tag tag--accent">现在</span>全部部署在自己的服务器和内网里，不依赖任何外部云服务。</p>
+      </li>
+    </ol>
+
+    <dl class="facts rv">
+      <div class="fact"><dt><span class="count" data-to="5">5</span></dt><dd>个 Android 版本<br><span class="muted">12 · 13 · 14 · 15 · 16</span></dd></div>
+      <div class="fact"><dt><span class="count" data-to="40">40</span><span class="plus">+</span></dt><dd>条设备控制命令<br><span class="muted">按键、应用、文件、Shell…</span></dd></div>
+      <div class="fact"><dt><span class="count" data-to="3">3</span></dt><dd>类对外端口<br><span class="muted">443 · UDP 40000 · 7400–7499</span></dd></div>
+      <div class="fact"><dt><span class="count" data-to="0">0</span></dt><dd>个需要装进云手机的 App<br><span class="muted">设备只经 ADB 触达</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ================= solution / architecture ================= -->
+<section class="section section--ink" id="solution" aria-labelledby="solution-title">
+  <div class="wrap">
+    <header class="head rv">
+      <p class="kicker">一体化方案</p>
+      <h2 id="solution-title">从你手里的手机，到服务器上的云手机</h2>
+      <p class="lede">浏览器、手机 App、开发者工具和 AI 走同一套入口、同一条设备通道、同一套权限。点任意一个节点，看它负责什么。</p>
+    </header>
+
+    <div class="arch-wrap rv">
+      <div class="arch" id="arch">
+        <div class="arch__serverbox" aria-hidden="true"><span>你的 Linux 服务器</span></div>
+        <svg class="arch__links" id="arch-links" aria-hidden="true"></svg>
+
+        <div class="arch__group arch__group--users" role="group" aria-label="使用方">
+          <p class="arch__label">使用方</p>
+          <button class="node node--user" type="button" data-node="browser" style="grid-area:browser"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg><b>浏览器</b><small>Web 控制台</small></button>
+          <button class="node node--user" type="button" data-node="app" style="grid-area:app"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><b>手机 App</b><small>Android / iOS</small></button>
+          <button class="node node--user" type="button" data-node="dev" style="grid-area:dev"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg><b>开发者工具与 AI</b><small>adb · API · SDK · MCP</small></button>
+        </div>
+
+        <div class="arch__group arch__group--server" role="group" aria-label="你的 Linux 服务器">
+          <p class="arch__label arch__label--server">你的 Linux 服务器</p>
+          <button class="node node--port" type="button" data-node="p443" style="grid-area:p443"><b>443</b><small>HTTPS</small></button>
+          <button class="node node--port" type="button" data-node="p40000" style="grid-area:p40000"><b>UDP 40000</b><small>App 串流</small></button>
+          <button class="node node--port" type="button" data-node="p7400" style="grid-area:p7400"><b>7400–7499</b><small>远程 ADB</small></button>
+          <button class="node" type="button" data-node="gw" style="grid-area:gw"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><b>HTTPS 网关</b></button>
+          <button class="node" type="button" data-node="platform" style="grid-area:platform"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><b>平台服务</b><small>权限 · 占用 · 自动化 · Agent</small></button>
+          <button class="node node--key" type="button" data-node="bridge" style="grid-area:bridge"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg><b>设备通道</b><small>画面 · 输入 · 文件 · ADB</small></button>
+          <button class="node" type="button" data-node="stream" style="grid-area:stream"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b>串流网关</b><small>WebRTC</small></button>
+          <button class="node" type="button" data-node="ctrl" style="grid-area:ctrl"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><b>实例管理</b><small>Controller</small></button>
+          <button class="node" type="button" data-node="db" style="grid-area:db"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg><b>PostgreSQL</b></button>
+        </div>
+
+        <div class="arch__group arch__group--phones" role="group" aria-label="云手机">
+          <button class="node node--phones" type="button" data-node="phones" style="grid-area:phones">
+            <span class="minis" aria-hidden="true"><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i></span>
+            <b>云手机</b><small>reDroid · Docker 容器</small>
+          </button>
+        </div>
+      </div>
+
+      <aside class="arch-info" aria-live="polite">
+        <p class="arch-info__kicker" id="arch-kicker">点一个节点</p>
+        <h3 class="arch-info__title" id="arch-title">一条通道，一把锁，三类端口</h3>
+        <p class="arch-info__body" id="arch-body">网页、App、脚本、AI 对设备的所有操作，都经过同一个设备通道和同一套权限；云手机里不需要安装任何 App。</p>
+        <p class="arch-info__tech" id="arch-tech"></p>
+      </aside>
+    </div>
+
+    <ul class="principles">
+      <li class="principle rv">
+        <svg class="i" aria-hidden="true"><use href="#i-network"/></svg>
+        <h3>一条设备通道</h3>
+        <p>设备只有一条数据面：ADB。网页、App、脚本、AI 的每一次操作都经过设备通道，也都记进审计。</p>
+      </li>
+      <li class="principle rv">
+        <svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>
+        <h3>一把锁</h3>
+        <p>同一台云手机同时只能被一个人或一个任务控制；人接手时，自动化自动暂停。</p>
+      </li>
+      <li class="principle rv">
+        <svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>
+        <h3>只开必要端口</h3>
+        <p>对外只有 HTTPS（443）、App 串流（UDP 40000）和按需打开的远程 ADB（7400–7499），其余只在本机。</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= video ================= -->
+<section class="section section--ink section--tight" id="video" aria-labelledby="video-title">
+  <div class="wrap">
+    <header class="head head--center rv">
+      <p class="kicker">演示视频</p>
+      <h2 id="video-title">几分钟看完 Web 控制台与 Android、iOS App</h2>
+    </header>
+    <div class="video rv" id="video-box">
+      <video id="demo-video" controls preload="none" poster="assets/video/poster.jpg" playsinline width="1920" height="1080">
+        <source src="assets/video/redroid-cloud-demo.mp4" type="video/mp4">
+        你的浏览器不支持内嵌视频。
+      </video>
+      <div class="video__soon" id="video-soon" hidden>
+        <p><strong>视频即将上线</strong><br>在那之前，可以先玩一下下面的互动演示，或者看看产品实拍。</p>
+        <a class="btn btn--sm btn--glass" href="#demos">去互动演示</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= demos ================= -->
+<section class="section" id="demos" aria-labelledby="demos-title">
+  <div class="wrap">
+    <header class="head rv">
+      <p class="kicker">互动演示</p>
+      <h2 id="demos-title">在这里先上手试一遍</h2>
+      <p class="lede">下面是在浏览器里模拟的核心功能，不连接真实设备。点按钮、点图标、按 Tab 键都可以操作。</p>
+    </header>
+
+    <div class="tabs demo-tabs" role="tablist" aria-label="核心功能演示" data-tabs="demo">
+      <button class="tab" role="tab" type="button" id="tab-ws" aria-controls="panel-ws" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg>远程工作台</button>
+      <button class="tab" role="tab" type="button" id="tab-pair" aria-controls="panel-pair" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg>扫码用手机连接</button>
+      <button class="tab" role="tab" type="button" id="tab-batch" aria-controls="panel-batch" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>批量自动化</button>
+      <button class="tab" role="tab" type="button" id="tab-agent" aria-controls="panel-agent" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-bot"/></svg>AI Agent 与 MCP</button>
+      <button class="tab" role="tab" type="button" id="tab-rbac" aria-controls="panel-rbac" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>权限与审计</button>
+    </div>
+
+    <!-- a. remote workspace -->
+    <div class="demo" role="tabpanel" id="panel-ws" aria-labelledby="tab-ws" tabindex="0">
+      <div class="demo__intro">
+        <h3>远程工作台：在浏览器里用云手机</h3>
+        <p>点左边手机上的图标，或用右边的工具台操作。打开「录制」后再操作几步，停止时会生成可重放的脚本。</p>
+      </div>
+      <div class="ws" id="ws">
+        <div class="ws__top">
+          <div class="ws__title">
+            <strong>Android14-Finger-Gms-GPU</strong>
+            <span class="pill pill--live" id="ws-live">实时连接</span>
+            <span class="ws__meta">1080 × 2400 · Android 14</span>
+          </div>
+          <div class="ws__actions">
+            <button class="btn btn--sm btn--outline" type="button" id="ws-rec" aria-pressed="false">
+              <svg class="i" aria-hidden="true"><use href="#i-record"/></svg><span>录制</span>
+            </button>
+            <button class="btn btn--sm btn--danger" type="button" id="ws-end">
+              <svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>结束使用
+            </button>
+          </div>
+        </div>
+        <div class="ws__body">
+          <div class="ws__stage">
+            <div class="mphone" id="ws-phone" data-orient="portrait">
+              <div class="mphone__screen" id="ws-screen" aria-live="polite"></div>
+            </div>
+            <p class="ws__hint">点击画面操作 · Ctrl+V 可粘贴到设备</p>
+            <div class="ws__released" id="ws-released" hidden>
+              <p><strong>设备已释放</strong><br>其他人现在可以连接这台云手机了。</p>
+              <button class="btn btn--sm btn--primary" type="button" id="ws-reconnect">重新连接</button>
+            </div>
+          </div>
+          <div class="ws__tools">
+            <div class="ws__group">
+              <p class="ws__label">设备控制</p>
+              <div class="ws__keys">
+                <button class="tool" type="button" data-ws="back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>返回</button>
+                <button class="tool" type="button" data-ws="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>主页</button>
+                <button class="tool" type="button" data-ws="recents"><svg class="i" aria-hidden="true"><use href="#i-recents"/></svg>多任务</button>
+                <button class="tool" type="button" data-ws="rotate"><svg class="i" aria-hidden="true"><use href="#i-rotate"/></svg>旋转</button>
+                <button class="tool" type="button" data-ws="shot"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>截图</button>
+                <button class="tool" type="button" data-ws="vol"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg>音量 +</button>
+              </div>
+            </div>
+            <form class="ws__group ws__url" id="ws-url-form">
+              <label class="ws__label" for="ws-url">打开网址</label>
+              <div class="field-row">
+                <input class="input" id="ws-url" type="url" value="https://github.com/jacksonlin-labs/redroid-cloud" spellcheck="false" autocomplete="off">
+                <button class="btn btn--sm btn--outline" type="submit"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg>打开</button>
+              </div>
+            </form>
+            <div class="ws__group">
+              <p class="ws__label">应用管理</p>
+              <div class="apk" id="ws-apk">
+                <svg class="i" aria-hidden="true"><use href="#i-file"/></svg>
+                <span class="apk__name">notes-1.4.2.apk<small>com.example.notes · 6.8 MB</small></span>
+                <button class="btn btn--sm btn--primary" type="button" id="ws-install"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>安装 APK</button>
+              </div>
+              <div class="progress" id="ws-apk-progress" hidden><i></i></div>
+            </div>
+            <div class="ws__group">
+              <p class="ws__label">截图 <span class="muted" id="ws-shot-count">0 张</span></p>
+              <div class="ws__shots" id="ws-shots"><p class="muted small">点「截图」，结果会出现在这里。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="ws__log">
+          <p class="ws__logtitle">事件与错误</p>
+          <ol class="log" id="ws-log" aria-live="polite"></ol>
+        </div>
+        <div class="ws__script" id="ws-script" hidden>
+          <div class="ws__scripthead">
+            <div><strong>录制生成的脚本草稿</strong><p class="small muted" id="ws-script-note"></p></div>
+            <div class="row-gap">
+              <button class="btn btn--sm btn--outline" type="button" data-copy-target="ws-script-code"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+              <button class="btn btn--sm btn--ghost" type="button" id="ws-script-close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>关闭</button>
+            </div>
+          </div>
+          <pre class="code code--light"><code id="ws-script-code"></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- b. pair with phone -->
+    <div class="demo" role="tabpanel" id="panel-pair" aria-labelledby="tab-pair" tabindex="0" hidden>
+      <div class="demo__intro">
+        <h3>扫码用手机连接</h3>
+        <p>在网页后台点「在手机上使用」，用 App 扫一下二维码，就能在手机上看、听、操作云手机。</p>
+      </div>
+      <div class="pair" id="pair">
+        <ol class="steps" id="pair-steps">
+          <li><button type="button" data-step="0" aria-current="step"><span>1</span>头像菜单 →「在手机上使用」</button></li>
+          <li><button type="button" data-step="1"><span>2</span>弹出配对二维码</button></li>
+          <li><button type="button" data-step="2"><span>3</span>App 扫码</button></li>
+          <li><button type="button" data-step="3"><span>4</span>校验证书并登录</button></li>
+          <li><button type="button" data-step="4"><span>5</span>开始使用</button></li>
+        </ol>
+        <div class="pair__stage" data-step="0" id="pair-stage">
+          <div class="pair__web" aria-hidden="true">
+            <div class="mini-console">
+              <div class="mini-console__side">
+                <p class="mini-console__brand"><svg class="i"><use href="#i-logo"/></svg>Redroid Cloud</p>
+                <i></i><i></i><i></i><i class="short"></i><i></i><i class="short"></i>
+                <div class="mini-console__menu">
+                  <span>设置</span><span>API Token</span><span class="hl"><svg class="i"><use href="#i-phone"/></svg>在手机上使用</span>
+                </div>
+                <p class="mini-console__user"><b>AD</b>admin</p>
+              </div>
+              <div class="mini-console__main">
+                <i class="w60"></i><i class="w40"></i>
+                <div class="mini-console__table"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="pair__qr">
+                <p class="pair__qrtitle">在手机上使用</p>
+                <svg class="qr" id="pair-qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg>
+                <p class="pair__qrnote" id="pair-qrnote">用 App 扫码 · 5 分钟内有效，只能用一次</p>
+              </div>
+              <span class="pair__cursor"></span>
+              <p class="mini-console__ok"><svg class="i"><use href="#i-check"/></svg>已在「你的手机」上登录</p>
+            </div>
+            <p class="pair__caption">网页控制台</p>
+          </div>
+          <div class="pair__link" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="pair__phone" aria-hidden="true">
+            <div class="frame-phone frame-phone--demo">
+              <div class="pscreen pscreen--welcome">
+                <span class="pscreen__logo"><svg class="i"><use href="#i-logo"/></svg></span>
+                <p class="pscreen__t">Redroid Cloud</p>
+                <p class="pscreen__s">在手机上使用公司的云手机</p>
+                <span class="pscreen__btn">扫码接入</span>
+                <span class="pscreen__btn pscreen__btn--ghost">手动添加服务器</span>
+              </div>
+              <div class="pscreen pscreen--scan">
+                <span class="viewfinder"><svg class="qr qr--small" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><i class="laser"></i></span>
+                <p>扫描网页控制台上的接入二维码</p>
+              </div>
+              <div class="pscreen pscreen--connect">
+                <ol class="cstep">
+                  <li data-c="0"><i></i>校验证书</li>
+                  <li data-c="1"><i></i>登录</li>
+                  <li data-c="2"><i></i>完成</li>
+                </ol>
+                <p class="pscreen__s">https://&lt;你的服务器&gt;</p>
+              </div>
+              <div class="pscreen pscreen--shot">
+                <img class="lazy" data-src="assets/shots/app-devices.webp" width="540" height="1135" alt="">
+                <img class="lazy pscreen__live" data-src="assets/shots/app-control.webp" width="540" height="1135" alt="">
+                <span class="pscreen__tap"></span>
+              </div>
+            </div>
+            <p class="pair__caption">手机 App</p>
+          </div>
+        </div>
+        <div class="pair__foot">
+          <p class="pair__say" id="pair-say" aria-live="polite">员工在网页后台点头像菜单里的「在手机上使用」。</p>
+          <div class="row-gap">
+            <button class="btn btn--sm btn--outline" type="button" id="pair-prev"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg>上一步</button>
+            <button class="btn btn--sm btn--primary" type="button" id="pair-next">下一步<svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button class="btn btn--sm btn--ghost" type="button" id="pair-auto" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>自动播放</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- c. batch automation -->
+    <div class="demo" role="tabpanel" id="panel-batch" aria-labelledby="tab-batch" tabindex="0" hidden>
+      <div class="demo__intro">
+        <h3>批量自动化：一个脚本，多台设备</h3>
+        <p>声明式脚本可以按文字、控件 ID、图像或 OCR 定位元素。点「运行」把它下发到 8 台云手机，逐台给出结果，再只重跑失败的。</p>
+      </div>
+      <div class="batch" id="batch">
+        <div class="batch__editor">
+          <div class="batch__filebar"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>便签冒烟检查<span class="muted">· 6 步 · 只读</span></div>
+<pre class="code code--dark code--lines" tabindex="0" aria-label="脚本内容"><code><span class="t-p">{</span>
+  <span class="t-k">"name"</span>: <span class="t-s">"便签冒烟检查"</span>,
+  <span class="t-k">"params"</span>: [],
+  <span class="t-k">"steps"</span>: [
+    { <span class="t-k">"id"</span>: <span class="t-s">"s1"</span>, <span class="t-k">"type"</span>: <span class="t-t">"app.launch"</span>,
+      <span class="t-k">"packageName"</span>: <span class="t-s">"com.example.notes"</span>, <span class="t-k">"clearTask"</span>: <span class="t-n">true</span> },
+    { <span class="t-k">"id"</span>: <span class="t-s">"s2"</span>, <span class="t-k">"type"</span>: <span class="t-t">"ui.click"</span>,
+      <span class="t-k">"selector"</span>: { <span class="t-k">"text"</span>: <span class="t-s">"新建便签"</span> } },
+    { <span class="t-k">"id"</span>: <span class="t-s">"s3"</span>, <span class="t-k">"type"</span>: <span class="t-t">"ui.setText"</span>,
+      <span class="t-k">"selector"</span>: { <span class="t-k">"resourceId"</span>: <span class="t-s">"com.example.notes:id/body"</span> },
+      <span class="t-k">"value"</span>: <span class="t-s">"每日巡检"</span> },
+    { <span class="t-k">"id"</span>: <span class="t-s">"s4"</span>, <span class="t-k">"type"</span>: <span class="t-t">"ocr.click"</span>,
+      <span class="t-k">"ocr"</span>: { <span class="t-k">"text"</span>: <span class="t-s">"保存"</span> } },
+    { <span class="t-k">"id"</span>: <span class="t-s">"s5"</span>, <span class="t-k">"type"</span>: <span class="t-t">"ui.waitFor"</span>,
+      <span class="t-k">"selector"</span>: { <span class="t-k">"text"</span>: <span class="t-s">"已保存"</span> }, <span class="t-k">"timeoutMs"</span>: <span class="t-n">10000</span> },
+    { <span class="t-k">"id"</span>: <span class="t-s">"s6"</span>, <span class="t-k">"type"</span>: <span class="t-t">"screenshot.capture"</span> }
+  ]
+<span class="t-p">}</span></code></pre>
+          <div class="batch__triggers" role="group" aria-label="触发方式">
+            <span class="small muted">触发方式</span>
+            <button class="chip" type="button" data-trigger="manual" aria-pressed="true">手动</button>
+            <button class="chip" type="button" data-trigger="cron" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>定时 · 每天 09:00</button>
+            <button class="chip" type="button" data-trigger="ready" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>新设备就绪后</button>
+          </div>
+        </div>
+        <div class="batch__run">
+          <div class="batch__bar">
+            <div>
+              <strong id="batch-title">作业 · 8 台设备</strong>
+              <p class="small muted" id="batch-summary">尚未运行</p>
+            </div>
+            <div class="row-gap">
+              <button class="btn btn--sm btn--primary" type="button" id="batch-run"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>运行</button>
+              <button class="btn btn--sm btn--outline" type="button" id="batch-rerun" disabled><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>只重跑失败的</span></button>
+            </div>
+          </div>
+          <ul class="tiles" id="batch-tiles"></ul>
+          <div class="table-wrap">
+            <table class="rtable" id="batch-table">
+              <caption class="sr-only">每台设备的执行结果</caption>
+              <thead><tr><th scope="col">设备</th><th scope="col">结果</th><th scope="col">耗时</th><th scope="col">说明</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- d. AI agent / MCP -->
+    <div class="demo" role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" tabindex="0" hidden>
+      <div class="demo__intro">
+        <h3>内置 AI Agent：一句话让它操作手机</h3>
+        <p>Agent 看屏幕、找控件、点击，每一步都在右边的手机上同步出现。随时可以「人工接管」；成功的过程可以保存为脚本，以后重放不再消耗模型额度。</p>
+      </div>
+      <div class="agent" id="agent">
+        <div class="agent__chat">
+          <div class="agent__head">
+            <span class="agent__avatar" aria-hidden="true"><svg class="i"><use href="#i-bot"/></svg></span>
+            <div><strong>Agent 任务</strong><p class="small muted">设备：SR Android 16</p></div>
+            <label class="switch">
+              <input type="checkbox" id="agent-takeover">
+              <span class="switch__ui" aria-hidden="true"></span>
+              <span class="switch__text"><svg class="i" aria-hidden="true"><use href="#i-hand"/></svg>人工接管</span>
+            </label>
+          </div>
+          <ol class="agent__feed" id="agent-feed" aria-live="polite"></ol>
+          <div class="agent__input">
+            <p class="agent__typed" id="agent-typed" aria-label="任务描述"><span class="placeholder">用一句话描述任务…</span></p>
+            <button class="btn btn--sm btn--primary" type="button" id="agent-run"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>运行</span></button>
+          </div>
+        </div>
+        <div class="agent__device">
+          <div class="mphone mphone--sm" id="agent-phone" data-orient="portrait">
+            <div class="mphone__screen" id="agent-screen"></div>
+            <div class="mphone__takeover" id="agent-paused" hidden><svg class="i" aria-hidden="true"><use href="#i-hand"/></svg><b>人工控制中</b><span>Agent 已暂停</span></div>
+          </div>
+          <div class="agent__save">
+            <button class="btn btn--sm btn--outline" type="button" id="agent-save" disabled><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>保存为脚本</button>
+            <p class="small muted" id="agent-save-note">任务完成后可保存</p>
+          </div>
+        </div>
+        <div class="agent__mcp">
+          <p class="agent__mcptitle"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg>也可以让外部 AI 来用：通过 MCP 接入 Claude、Cursor 等</p>
+          <div class="codebox">
+<pre class="code code--dark"><code id="code-mcp-demo"><span class="t-c"># 登录一次（凭据写在本机 0600 配置里，不放进 MCP 配置）</span>
+redroid login --url https://&lt;服务器地址&gt; --token "$REDROID_TOKEN"
+<span class="t-c"># 注册给 Claude Code（stdio）</span>
+claude mcp add redroid -- redroid mcp</code></pre>
+            <button class="copy" type="button" data-copy-target="code-mcp-demo" aria-label="复制 MCP 接入命令"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+          </div>
+          <p class="small muted">工具集按凭据收窄：没有权限的工具不会出现在列表里。常用工具有 <code>lease_device</code>、<code>screenshot</code>、<code>ui_dump</code>、<code>tap</code>、<code>input_text</code>、<code>launch_app</code>、<code>release_device</code> 等；进程退出时自动释放租约。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- e. RBAC & audit -->
+    <div class="demo" role="tabpanel" id="panel-rbac" aria-labelledby="tab-rbac" tabindex="0" hidden>
+      <div class="demo__intro">
+        <h3>权限精确到菜单和按钮，每次操作都有记录</h3>
+        <p>切换角色看看：没有权限的菜单和按钮直接不出现，而不是点了才报错；危险操作需要单独授权。点下面的操作按钮，右边的审计记录会写下真实操作人。</p>
+      </div>
+      <div class="rbac" id="rbac">
+        <div class="rbac__roles" role="radiogroup" aria-label="角色（示例）">
+          <span class="small muted">角色（示例）</span>
+          <button class="chip" type="button" role="radio" aria-checked="true" data-role="admin">管理员</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-role="qa">测试工程师</button>
+          <button class="chip" type="button" role="radio" aria-checked="false" data-role="guest">只读访客</button>
+        </div>
+        <div class="rbac__grid">
+          <nav class="rbac__menu" aria-label="控制台菜单（随角色变化）">
+            <ul id="rbac-menu"></ul>
+          </nav>
+          <div class="rbac__device">
+            <p class="rbac__devname"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Android13-Finger-Gms-GPU</p>
+            <p class="small muted">Android 13 · 运行中 · 当前登录：<b id="rbac-user">admin</b></p>
+            <div class="rbac__actions" id="rbac-actions"></div>
+            <p class="small muted" id="rbac-note"></p>
+          </div>
+          <div class="rbac__audit">
+            <p class="ws__label">操作审计</p>
+            <ol class="audit" id="rbac-audit" aria-live="polite"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= gallery ================= -->
+<section class="section section--tint" id="gallery" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <header class="head head--split rv">
+      <div>
+        <p class="kicker">产品实拍</p>
+        <h2 id="gallery-title">真实界面，不是效果图</h2>
+      </div>
+      <div class="tabs tabs--pill" role="tablist" aria-label="截图分类" data-tabs="gallery">
+        <button class="tab" role="tab" type="button" id="tab-g-web" aria-controls="panel-g-web" aria-selected="true">Web 控制台</button>
+        <button class="tab" role="tab" type="button" id="tab-g-app" aria-controls="panel-g-app" aria-selected="false" tabindex="-1">手机 App</button>
+      </div>
+    </header>
+
+    <div class="shots shots--web" role="tabpanel" id="panel-g-web" aria-labelledby="tab-g-web">
+      <figure class="shot shot--wide">
+        <button type="button" class="shot__open" data-lightbox="web" data-index="0" aria-label="放大查看：远程工作台">
+          <img class="lazy" data-src="assets/shots/web-remote-workspace.webp" width="1600" height="760" alt="远程工作台：左侧实时画面，右侧设备控制、应用管理、截图等工具，底部事件与日志">
+        </button>
+        <figcaption><b>远程工作台</b>左侧实时画面，右侧设备控制、应用管理、截图，底部事件与日志。</figcaption>
+      </figure>
+      <figure class="shot">
+        <button type="button" class="shot__open" data-lightbox="web" data-index="1" aria-label="放大查看：云手机管理">
+          <img class="lazy" data-src="assets/shots/web-device-pool.webp" width="1600" height="760" alt="云手机管理：设备列表，显示 Android 版本、使用状态、连接信息、分组与预约，以及连接和结束使用按钮">
+        </button>
+        <figcaption><b>云手机管理</b>每台设备的状态、谁在用、分组与预约，一键连接或结束使用。</figcaption>
+      </figure>
+      <figure class="shot">
+        <button type="button" class="shot__open" data-lightbox="web" data-index="2" aria-label="放大查看：Android 设备">
+          <img class="lazy" data-src="assets/shots/web-instances.webp" width="1600" height="760" alt="Android 设备列表：实例状态、Android 版本、ADB 端口、租约和更新时间">
+        </button>
+        <figcaption><b>Android 设备</b>按版本、机型和硬件规格创建，在线调整资源。</figcaption>
+      </figure>
+      <figure class="shot">
+        <button type="button" class="shot__open" data-lightbox="web" data-index="3" aria-label="放大查看：镜像管理">
+          <img class="lazy" data-src="assets/shots/web-images.webp" width="1600" height="760" alt="Redroid 镜像管理：本地构建的带指纹与 GMS 的镜像列表，含本机状态与准入状态">
+        </button>
+        <figcaption><b>镜像管理</b>一键构建带机型指纹或带 Google Play 的镜像。</figcaption>
+      </figure>
+      <figure class="shot">
+        <button type="button" class="shot__open" data-lightbox="web" data-index="4" aria-label="放大查看：设备参数">
+          <img class="lazy" data-src="assets/shots/web-device-profiles.webp" width="1600" height="760" alt="设备参数：Galaxy、Pixel、Xiaomi 等机型的机身标识与 build 指纹">
+        </button>
+        <figcaption><b>设备参数</b>实例对外自称的机型与 build 指纹，校对后批准使用。</figcaption>
+      </figure>
+    </div>
+
+    <div class="shots shots--app" role="tabpanel" id="panel-g-app" aria-labelledby="tab-g-app" hidden>
+      <figure class="shot shot--phone">
+        <button type="button" class="shot__open" data-lightbox="app" data-index="0" aria-label="放大查看：设备列表">
+          <img class="lazy" data-src="assets/shots/app-devices.webp" width="540" height="1135" alt="App 设备列表：4 台云手机，标注空闲或在其他终端使用中">
+        </button>
+        <figcaption><b>设备列表</b>空闲、正在其他终端使用，一眼看清。</figcaption>
+      </figure>
+      <figure class="shot shot--phone">
+        <button type="button" class="shot__open" data-lightbox="app" data-index="1" aria-label="放大查看：控制云手机">
+          <img class="lazy" data-src="assets/shots/app-control.webp" width="540" height="1135" alt="App 控制云手机：全屏实时画面，顶部有延迟和画质，底部有键盘与导航键">
+        </button>
+        <figcaption><b>控制云手机</b>实时画面与声音，画质自动调节。</figcaption>
+      </figure>
+      <figure class="shot shot--phone">
+        <button type="button" class="shot__open" data-lightbox="app" data-index="2" aria-label="放大查看：工具面板">
+          <img class="lazy" data-src="assets/shots/app-tools.webp" width="540" height="1135" alt="App 工具面板：画质、声音、键盘、截图、剪贴板、打开链接、安装应用、上传文件等">
+        </button>
+        <figcaption><b>工具面板</b>截图、剪贴板、装应用、传文件。</figcaption>
+      </figure>
+      <figure class="shot shot--phone">
+        <button type="button" class="shot__open" data-lightbox="app" data-index="3" aria-label="放大查看：设备详情">
+          <img class="lazy" data-src="assets/shots/app-device-detail.webp" width="540" height="1135" alt="App 设备详情：连接按钮、快捷操作与设备信息">
+        </button>
+        <figcaption><b>设备详情</b>连接、快捷操作和设备信息。</figcaption>
+      </figure>
+      <figure class="shot shot--phone">
+        <button type="button" class="shot__open" data-lightbox="app" data-index="4" aria-label="放大查看：管理概览">
+          <img class="lazy" data-src="assets/shots/app-admin.webp" width="540" height="1135" alt="App 管理概览：授权用量、宿主 CPU、磁盘和内存容量、活跃会话">
+        </button>
+        <figcaption><b>管理概览</b>授权用量、服务器容量与活跃会话。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<dialog class="lightbox" id="lightbox" aria-label="截图大图">
+  <div class="lightbox__in">
+    <img id="lightbox-img" src="data:," alt="">
+    <p class="lightbox__cap" id="lightbox-cap"></p>
+    <button class="lightbox__btn lightbox__close" type="button" id="lightbox-close" aria-label="关闭"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <button class="lightbox__btn lightbox__prev" type="button" id="lightbox-prev" aria-label="上一张"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+    <button class="lightbox__btn lightbox__next" type="button" id="lightbox-next" aria-label="下一张"><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+  </div>
+</dialog>
+
+<!-- ================= developers ================= -->
+<section class="section" id="developers" aria-labelledby="dev-title">
+  <div class="wrap">
+    <header class="head rv">
+      <p class="kicker">开发者接入</p>
+      <h2 id="dev-title">用你熟悉的工具接上云手机</h2>
+      <p class="lede">远程 ADB 让 Android Studio、scrcpy 直接可用；REST、CLI、Python SDK 和 MCP 走同一套权限和审计。</p>
+    </header>
+
+    <div class="dev rv">
+      <div class="tabs tabs--side" role="tablist" aria-label="接入方式" aria-orientation="vertical" data-tabs="dev">
+        <button class="tab" role="tab" type="button" id="tab-d-adb" aria-controls="panel-d-adb" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg><span><b>远程 ADB</b><small>Android Studio · scrcpy</small></span></button>
+        <button class="tab" role="tab" type="button" id="tab-d-api" aria-controls="panel-d-api" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b>REST API</b><small>API Token</small></span></button>
+        <button class="tab" role="tab" type="button" id="tab-d-cli" aria-controls="panel-d-cli" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-bot"/></svg><span><b>命令行与 MCP</b><small>redroid · stdio / HTTP</small></span></button>
+        <button class="tab" role="tab" type="button" id="tab-d-py" aria-controls="panel-d-py" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg><span><b>Python SDK</b><small>选择器风格</small></span></button>
+      </div>
+
+      <div class="dev__panel" role="tabpanel" id="panel-d-adb" aria-labelledby="tab-d-adb" tabindex="0">
+        <p>在控制台 <b>云手机 → ADB 连接</b>：登记本机 ADB 公钥（每台电脑只需一次），为设备打开端口。之后它就是你本机 <code>adb devices</code> 里的一台普通网络设备。</p>
+        <div class="codebox">
+<pre class="code code--dark"><code id="code-adb">adb connect &lt;服务器地址&gt;:&lt;端口&gt;        <span class="t-c"># 端口在 7400–7499 之间</span>
+adb -s &lt;服务器地址&gt;:&lt;端口&gt; shell getprop ro.product.model
+adb -s &lt;服务器地址&gt;:&lt;端口&gt; install -r app.apk
+scrcpy -s &lt;服务器地址&gt;:&lt;端口&gt;</code></pre>
+          <button class="copy" type="button" data-copy-target="code-adb" aria-label="复制远程 ADB 命令"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+        </div>
+        <p class="small muted">端点默认按设置的时长到期（默认 8 小时，最长 24 小时）；控制台里的「Agent 提示词」能把地址、版本和到期时间一次复制给 AI 编程助手。</p>
+      </div>
+
+      <div class="dev__panel" role="tabpanel" id="panel-d-api" aria-labelledby="tab-d-api" tabindex="0" hidden>
+        <p>左下角头像菜单 → <b>API Token</b> 创建令牌（只在创建时显示一次），用它换一个会话，再调用平台接口。</p>
+        <div class="codebox">
+<pre class="code code--dark"><code id="code-api"><span class="t-c"># 用 API Token 换会话</span>
+curl -X POST https://&lt;服务器地址&gt;/api/v1/auth/api-token-session \
+  -H "Authorization: Bearer $REDROID_TOKEN"
+
+<span class="t-c"># 用会话列出云手机</span>
+curl https://&lt;服务器地址&gt;/api/v1/pool/instances \
+  -H "Authorization: Bearer &lt;会话 token&gt;"</code></pre>
+          <button class="copy" type="button" data-copy-target="code-api" aria-label="复制 REST API 示例"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+        </div>
+        <p class="small muted">接口与实时控制协议见 <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/docs/platform/06-API%E4%B8%8E%E5%AE%9E%E6%97%B6%E6%8E%A7%E5%88%B6%E5%8D%8F%E8%AE%AE.md" target="_blank" rel="noopener">API 与实时控制协议</a>。</p>
+      </div>
+
+      <div class="dev__panel" role="tabpanel" id="panel-d-cli" aria-labelledby="tab-d-cli" tabindex="0" hidden>
+        <p><code>redroid</code> 命令行在仓库的 <code>apps/cli</code>：<code>connect</code> 一步完成取会话、开远程 ADB 端口和 <code>adb connect</code>；<code>redroid mcp</code> 把同样的能力以 MCP 工具交给 AI。</p>
+        <div class="codebox">
+<pre class="code code--dark"><code id="code-cli">pnpm --filter @redroid/cli build
+redroid login --url https://&lt;服务器地址&gt; --token "$REDROID_TOKEN"
+redroid list
+redroid connect &lt;实例ID或显示名&gt;
+redroid release &lt;实例ID或显示名&gt;
+
+<span class="t-c"># 注册给 Claude Code（stdio）</span>
+claude mcp add redroid -- redroid mcp
+<span class="t-c"># 或者用平台自带的 HTTP 入口</span>
+claude mcp add --transport http redroid https://&lt;服务器地址&gt;/mcp \
+  --header "Authorization: Bearer &lt;会话 token&gt;"</code></pre>
+          <button class="copy" type="button" data-copy-target="code-cli" aria-label="复制命令行与 MCP 示例"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+        </div>
+        <p class="small muted">详见 <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/docs/platform/agent-quickstart.md" target="_blank" rel="noopener">AI Agent 接入速查</a>。</p>
+      </div>
+
+      <div class="dev__panel" role="tabpanel" id="panel-d-py" aria-labelledby="tab-d-py" tabindex="0" hidden>
+        <p>建在平台 REST 之上的 <code>httpx</code> 客户端，本机不需要 <code>adb</code>。选择器写法和 uiautomator2 相近。</p>
+        <div class="codebox">
+<pre class="code code--dark"><code id="code-py"><span class="t-c"># pip install -e sdk/python</span>
+<span class="t-k">from</span> redroid <span class="t-k">import</span> Client
+
+client = Client.from_token(<span class="t-s">"https://&lt;服务器地址&gt;"</span>, api_token)
+d = client.lease(<span class="t-s">"instance-1"</span>)
+d(text=<span class="t-s">"登录"</span>).click()
+d.release()
+
+job = client.submit_job([<span class="t-s">"instance-1"</span>], {<span class="t-s">"type"</span>: <span class="t-s">"screenshot.capture"</span>})
+job.wait()
+<span class="t-k">print</span>(job.status, job.artifacts())</code></pre>
+          <button class="copy" type="button" data-copy-target="code-py" aria-label="复制 Python SDK 示例"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+        </div>
+        <p class="small muted">先 <code>release()</code> 再提交作业：你还持有租约的设备，作业会以 <code>DEVICE_BUSY</code> 失败。见 <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/sdk/python/README.md" target="_blank" rel="noopener">SDK 说明</a>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= quick start ================= -->
+<section class="section section--tint" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <header class="head rv">
+      <p class="kicker">快速开始</p>
+      <h2 id="start-title">一台服务器，从零到第一台云手机</h2>
+    </header>
+
+    <div class="start">
+      <aside class="req rv" aria-labelledby="req-title">
+        <h3 id="req-title"><svg class="i" aria-hidden="true"><use href="#i-server"/></svg>需要准备</h3>
+        <ul>
+          <li><b>服务器</b>Ubuntu 24.04 x86_64，物理机或可运行 Docker 的完整虚拟机</li>
+          <li><b>规格</b>建议 8 核 16 GB 以上；首次安装需要能访问外网</li>
+          <li><b>开发机</b>macOS 或 Linux，装有 Node.js 22、Go、Docker，用来构建</li>
+          <li><b>内核</b>Android 12–15 用系统自带内核；Android 16 需要定制内核</li>
+        </ul>
+        <a class="link-arrow" href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/INSTALL.md#%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C" target="_blank" rel="noopener">完整要求见 INSTALL.md<svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </aside>
+
+      <ol class="howto">
+        <li class="rv">
+          <h3>部署平台</h3>
+          <p>推荐让 AI 编程助手照着 INSTALL.md 部署：克隆仓库，打开 Claude Code、Codex 等，发送下面这段话。也可以手动按 14 步执行，或用首装脚本完成第 2–13 步。</p>
+          <div class="codebox codebox--prompt">
+<pre class="code code--light"><code id="code-prompt">请阅读本仓库的 INSTALL.md，在服务器 &lt;服务器地址&gt;（已配置 SSH 免密登录，登录用户有 sudo 权限）上从零部署 Redroid Cloud，并创建第一台云手机。每一步按文档里的检查命令确认通过再继续；需要我决定的事（访问地址、局域网网段、数据盘、是否启用可选组件）先问我。</code></pre>
+            <button class="copy copy--light" type="button" data-copy-target="code-prompt" aria-label="复制 AI 部署提示词"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+          </div>
+          <div class="codebox">
+<pre class="code code--dark"><code id="code-install">git clone https://github.com/jacksonlin-labs/redroid-cloud.git
+<span class="t-c"># 第 1 步在开发机构建；第 2–13 步在服务器上：</span>
+sudo scripts/install/first-install.sh</code></pre>
+            <button class="copy" type="button" data-copy-target="code-install" aria-label="复制安装命令"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+          </div>
+        </li>
+        <li class="rv">
+          <h3>导入 Android 镜像</h3>
+          <p>浏览器打开 <code>https://&lt;服务器地址&gt;/</code>，用部署时生成的管理员账号登录。在 <b>镜像实例 → Redroid 镜像</b> 下载并导入一个镜像，设为「已批准」；也可以构建带机型指纹或 Google Play 的镜像。</p>
+        </li>
+        <li class="rv">
+          <h3>创建云手机</h3>
+          <p><b>镜像实例 → Android 设备 → 新建</b>：选择镜像、硬件配置和网络出口，等状态变为运行中。</p>
+        </li>
+        <li class="rv">
+          <h3>连接使用，给团队开账号</h3>
+          <p>在 <b>云手机 → 云手机管理</b> 选中设备点「连接」；在 <b>系统管理 → 用户管理 / 角色权限</b> 给成员分配权限。手机上用「在手机上使用」扫码即可。</p>
+          <div class="row-gap wrap-gap">
+            <a class="btn btn--primary" href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/INSTALL.md" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>阅读 INSTALL.md</a>
+            <a class="btn btn--outline" href="https://github.com/jacksonlin-labs/redroid-cloud/releases/latest" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>下载 Android App</a>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <p class="note rv"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span>不导入授权文件时，除品牌定制外的功能都可用，上限 5 台云手机、3 台手机 App 设备；更大规模在 <b>系统管理 → 授权</b> 导入授权文件。iOS App 需用自己的 Apple 开发者账号签名分发。</span></p>
+  </div>
+</section>
+
+<!-- ================= tech stack ================= -->
+<section class="section section--tight" id="stack" aria-labelledby="stack-title">
+  <div class="wrap">
+    <header class="head rv">
+      <p class="kicker">技术栈</p>
+      <h2 id="stack-title">每个部分用什么做的</h2>
+    </header>
+    <div class="table-wrap rv">
+      <table class="stack">
+        <thead><tr><th scope="col">组成部分</th><th scope="col">作用</th><th scope="col">技术</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Web 控制台</th><td>管理后台与远程工作台</td><td><span class="tech">React 19</span><span class="tech">shadcn/ui</span><span class="tech">Tailwind CSS</span></td></tr>
+          <tr><th scope="row">平台服务</th><td>账号、权限、审计、设备占用、分组预约、自动化、AI Agent、MCP</td><td><span class="tech">Node.js 22</span><span class="tech">Hono</span><span class="tech">PostgreSQL</span></td></tr>
+          <tr><th scope="row">设备通道</th><td>所有设备操作的唯一出入口：画面与输入（scrcpy）、ADB 命令、文件、远程 ADB</td><td><span class="tech">Node.js 22</span><span class="tech">scrcpy</span></td></tr>
+          <tr><th scope="row">串流网关</th><td>把云手机画面和声音转成 WebRTC 推给手机 App</td><td><span class="tech">Go</span><span class="tech">pion/webrtc</span></td></tr>
+          <tr><th scope="row">实例管理</th><td>云手机的创建、调整、销毁，磁盘配额，镜像，机型与网络</td><td><span class="tech">Go</span><span class="tech">SQLite</span><span class="tech">Docker</span></td></tr>
+          <tr><th scope="row">视觉与 OCR</th><td>自动化里的图像匹配和文字识别</td><td><span class="tech">Python</span><span class="tech">OpenCV</span><span class="tech">RapidOCR</span></td></tr>
+          <tr><th scope="row">手机 App</th><td>Android / iOS 客户端</td><td><span class="tech">Flutter</span></td></tr>
+          <tr><th scope="row">云手机</th><td>Android 12–16 容器</td><td><span class="tech">reDroid</span><span class="tech">Docker</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= community ================= -->
+<section class="section section--ink community" id="community" aria-labelledby="community-title">
+  <canvas class="community__canvas" id="community-canvas" aria-hidden="true"></canvas>
+  <div class="wrap community__in">
+    <div class="community__copy rv">
+      <p class="kicker">加入开源社区</p>
+      <h2 id="community-title">一起把云手机做成<br class="br-wide">团队的基础设施</h2>
+      <p class="lede">Redroid Cloud 以 Apache-2.0 开源。它跑在各种各样的服务器、GPU 和 Android 版本上，每一份真实环境里的反馈都有用。</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary btn--lg" href="https://github.com/jacksonlin-labs/redroid-cloud" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub</a>
+        <a class="btn btn--glass btn--lg" href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>贡献指南</a>
+      </div>
+      <p class="license-badge"><span>License</span><b>Apache-2.0</b></p>
+    </div>
+    <ul class="ways">
+      <li class="way rv"><a href="https://github.com/jacksonlin-labs/redroid-cloud/issues" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg><b>提 Issue</b><span>部署问题请附上 INSTALL.md 对应步骤的检查命令输出。</span></a></li>
+      <li class="way rv"><a href="https://github.com/jacksonlin-labs/redroid-cloud/pulls" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><b>提交 Pull Request</b><span>一个 PR 只做一件事；设备相关的改动在真实云手机上验证。</span></a></li>
+      <li class="way rv"><a href="https://github.com/jacksonlin-labs/redroid-cloud/tree/main/docs" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg><b>改进文档</b><span>部署手册、设计文档、示例，错一个字也欢迎指出。</span></a></li>
+      <li class="way rv"><a href="https://github.com/jacksonlin-labs/redroid-cloud/issues" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-lang"/></svg><b>翻译</b><span>控制台和 App 目前有中文和英文，欢迎补充更多语言。</span></a></li>
+      <li class="way rv"><a href="https://github.com/jacksonlin-labs/redroid-cloud/issues" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg><b>在更多环境里测试</b><span>不同的 Android 版本、GPU 和服务器，跑通或跑不通都请告诉我们。</span></a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= footer ================= -->
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div class="foot__brand">
+      <a class="brand brand--dark" href="#top">
+        <span class="brand__mark" aria-hidden="true"><svg class="i"><use href="#i-logo"/></svg></span>
+        <span class="brand__name">Redroid Cloud</span>
+      </a>
+      <p class="small muted">开源、可私有化部署的云手机平台。以 <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a> 授权，第三方组件见 <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/NOTICE" target="_blank" rel="noopener">NOTICE</a>。</p>
+      <a class="small foot__back" href="../"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg>jacksonlin-labs 的其他项目</a>
+    </div>
+    <div class="foot__cols">
+      <div class="foot__col">
+        <h2>项目</h2>
+        <a href="https://github.com/jacksonlin-labs/redroid-cloud" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/jacksonlin-labs/redroid-cloud/releases/latest" target="_blank" rel="noopener">下载 Android App</a>
+        <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/INSTALL.md" target="_blank" rel="noopener">安装部署</a>
+        <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/docs/README.md" target="_blank" rel="noopener">文档索引</a>
+      </div>
+      <div class="foot__col">
+        <h2>参与</h2>
+        <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">贡献指南</a>
+        <a href="https://github.com/jacksonlin-labs/redroid-cloud/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/jacksonlin-labs/redroid-cloud/blob/main/SECURITY.md" target="_blank" rel="noopener">安全问题</a>
+      </div>
+      <div class="foot__col">
+        <h2>站在这些项目上</h2>
+        <a href="https://github.com/remote-android/redroid-doc" target="_blank" rel="noopener">reDroid</a>
+        <a href="https://github.com/Genymobile/scrcpy" target="_blank" rel="noopener">scrcpy</a>
+        <a href="https://github.com/satnaing/shadcn-admin" target="_blank" rel="noopener">shadcn-admin</a>
+        <a href="https://ui.shadcn.com/" target="_blank" rel="noopener">shadcn/ui</a>
+        <a href="https://github.com/pion/webrtc" target="_blank" rel="noopener">pion/webrtc</a>
+        <a href="https://github.com/RapidAI/RapidOCR" target="_blank" rel="noopener">RapidOCR</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
