@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>jacksonlin-labs</title>
-<meta name="description" content="jacksonlin-labs 的开源项目：AppOS（在普通 App 里运行官方 Android 系统镜像）与 Vessel（免 root 的 Android 应用虚拟化引擎）。">
+<meta name="description" content="jacksonlin-labs 的开源项目：AppOS（在普通 App 里运行官方 Android 系统镜像）、Vessel（免 root 的 Android 应用虚拟化引擎）与 Redroid Cloud（可私有化部署的云手机平台）。">
 <style>
   :root {
     --ink: #101426; --ink-2: #39415c; --ink-3: #6a7390;
     --line: #e3e7f2; --bg: #f7f9fd;
     --appos: #2b57c9; --appos-bg: #e6ecff;
     --vessel: #2457f5; --vessel-2: #ff8a3d; --vessel-bg: #eef3ff;
+    --redroid: #006de2; --redroid-2: #54d8f4; --redroid-bg: #e6f1fd;
   }
   * { box-sizing: border-box; }
   body {
@@ -20,11 +21,11 @@
     line-height: 1.65; -webkit-font-smoothing: antialiased;
     display: flex; align-items: center; justify-content: center; padding: 48px 20px;
   }
-  .wrap { width: 100%; max-width: 900px; }
+  .wrap { width: 100%; max-width: 1120px; }
   header { margin-bottom: 32px; }
   h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
   header p { margin: 8px 0 0; color: var(--ink-3); font-size: 15px; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .card {
     display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line);
     border-radius: 18px; padding: 26px; text-decoration: none; color: inherit;
@@ -35,19 +36,23 @@
   .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; }
   .card--appos::before { background: linear-gradient(90deg, var(--appos), #7b5cf0); }
   .card--vessel::before { background: linear-gradient(90deg, var(--vessel), var(--vessel-2)); }
+  .card--redroid::before { background: linear-gradient(90deg, var(--redroid), var(--redroid-2)); }
   .card:hover { transform: translateY(-3px); border-color: #d2dcf3; box-shadow: 0 10px 30px rgba(16,20,38,.1); }
   .mark { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 16px; }
   .mark--appos { background: var(--appos-bg); }
   .mark--vessel { background: var(--vessel-bg); }
+  .mark--redroid { background: var(--redroid-bg); }
   h2 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.01em; }
   .card p { margin: 0; color: var(--ink-2); font-size: 14.8px; flex: 1; }
   .card .en { margin-top: 8px; color: var(--ink-3); font-size: 13.2px; flex: none; }
   .go { margin-top: 18px; font-size: 14.5px; font-weight: 650; }
   .card--appos .go { color: var(--appos); }
   .card--vessel .go { color: var(--vessel); }
+  .card--redroid .go { color: var(--redroid); }
   .repos { margin-top: 26px; font-size: 14px; color: var(--ink-3); }
   .repos a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); }
   .repos a:hover { color: var(--vessel); border-bottom-color: currentColor; }
+  @media (max-width: 960px) { .cards { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 680px) { .cards { grid-template-columns: 1fr; } body { padding: 32px 18px; } }
 </style>
 </head>
@@ -84,12 +89,25 @@
       <p class="en">A clean-room, no-root Android app-virtualization engine.</p>
       <span class="go">打开介绍页 →</span>
     </a>
+    <a class="card card--redroid" href="redroid-cloud/">
+      <span class="mark mark--redroid">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#006de2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17.5a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1 0 7"/><rect x="10" y="12" width="6" height="10" rx="1.5"/><path d="M12.5 19.5h1"/>
+        </svg>
+      </span>
+      <h2>Redroid Cloud</h2>
+      <p>可私有化部署的云手机平台：一台 Linux 服务器批量运行 Android 云手机，浏览器与 Android / iOS App 远程使用，脚本与 AI Agent 自动操作。</p>
+      <p class="en">Self-hosted cloud phone platform with web console, mobile apps, automation and MCP.</p>
+      <span class="go">打开介绍页 →</span>
+    </a>
   </div>
 
   <p class="repos">
     源码：<a href="https://github.com/jacksonlin-labs/AppOS">github.com/jacksonlin-labs/AppOS</a>
     ·
     <a href="https://github.com/jacksonlin-labs/VesselApp">github.com/jacksonlin-labs/VesselApp</a>
+    ·
+    <a href="https://github.com/jacksonlin-labs/redroid-cloud">github.com/jacksonlin-labs/redroid-cloud</a>
   </p>
 </div>
 </body>
